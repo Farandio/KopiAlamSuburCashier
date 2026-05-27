@@ -714,6 +714,47 @@ const SettingsPage = () => {
       </div>
 
       {/* Modals - outside tabs */}
+
+      {/* Tambah/Edit Diskon Modal */}
+      {showAddDiscount && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-dark/90 backdrop-blur-md">
+          <div className="bg-white text-dark w-full max-w-md p-8 rounded-3xl shadow-2xl animate-in zoom-in">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-xl font-bold">{editingDiscount ? 'Edit Diskon' : 'Tambah Diskon'}</h3>
+              <button onClick={() => setShowAddDiscount(false)}><X size={24} /></button>
+            </div>
+            <form onSubmit={handleAddDiscount} className="space-y-5">
+              <div>
+                <label className="text-xs font-bold text-gray-400 uppercase">Nama Diskon</label>
+                <input required type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 focus:ring-2 focus:ring-primary/20 outline-none" placeholder="Contoh: Diskon Akhir Tahun" value={newDiscount.name} onChange={(e) => setNewDiscount({...newDiscount, name: e.target.value})} />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-400 uppercase">Tipe Diskon</label>
+                <div className="grid grid-cols-2 gap-3 mt-2">
+                  <button type="button" onClick={() => setNewDiscount({...newDiscount, type: 'percentage'})} className={`py-3 rounded-xl text-sm font-bold transition-all border ${newDiscount.type === 'percentage' ? 'bg-primary text-white border-primary' : 'bg-gray-100 text-gray-600 border-gray-200'}`}>Persentase (%)</button>
+                  <button type="button" onClick={() => setNewDiscount({...newDiscount, type: 'nominal'})} className={`py-3 rounded-xl text-sm font-bold transition-all border ${newDiscount.type === 'nominal' ? 'bg-primary text-white border-primary' : 'bg-gray-100 text-gray-600 border-gray-200'}`}>Nominal (Rp)</button>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-400 uppercase">Nilai Diskon</label>
+                <input required type="number" step="any" min="0" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 focus:ring-2 focus:ring-primary/20 outline-none" placeholder={newDiscount.type === 'percentage' ? 'Contoh: 10' : 'Contoh: 5000'} value={newDiscount.value} onChange={(e) => setNewDiscount({...newDiscount, value: e.target.value})} />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Aktifkan Diskon</label>
+                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
+                  <div><p className="font-bold text-sm text-gray-800">Diskon Aktif</p><p className="text-xs text-gray-500">Diskon hanya dapat dipilih saat status aktif</p></div>
+                  <button type="button" onClick={() => setNewDiscount({...newDiscount, is_active: !newDiscount.is_active})}>
+                    {newDiscount.is_active ? <ToggleRight size={36} className="text-primary" /> : <ToggleLeft size={36} className="text-gray-400" />}
+                  </button>
+                </div>
+              </div>
+              <button className="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-2xl font-bold mt-2 shadow-xl shadow-primary/20 transition-all active:scale-[0.98]">
+                {editingDiscount ? 'Simpan Perubahan' : 'Tambah Diskon'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
       {showAddOutlet && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-dark/90 backdrop-blur-md">
             <div className="bg-white text-dark w-full max-w-md p-8 rounded-3xl shadow-2xl animate-in zoom-in">
