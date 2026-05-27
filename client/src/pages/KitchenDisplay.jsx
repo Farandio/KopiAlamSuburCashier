@@ -84,18 +84,18 @@ const KitchenDisplay = () => {
             <Coffee className="text-primary animate-bounce" />
             Kitchen & Barista Display
           </h1>
-          <p className="text-gray-500 text-sm mt-1">Antrean pesanan aktif yang sedang disiapkan.</p>
+          <p className="text-theme-secondary text-sm mt-1">Antrean pesanan aktif yang sedang disiapkan.</p>
         </div>
-        <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-5 py-3">
+        <div className="flex items-center gap-3 bg-theme-surface-soft border border-theme-border-strong rounded-2xl px-5 py-3">
           <Clock size={16} className="text-primary" />
-          <span className="font-bold text-sm text-gray-400">Total Antrean:</span>
+          <span className="font-bold text-sm text-theme-muted">Total Antrean:</span>
           <span className="bg-primary text-white text-xs font-black px-2.5 py-1 rounded-full">{orders.length}</span>
         </div>
       </div>
 
       {/* Main Grid */}
       {loading ? (
-        <div className="flex-1 flex flex-col items-center justify-center text-gray-500">
+        <div className="flex-1 flex flex-col items-center justify-center text-theme-secondary">
           <Loader2 className="animate-spin text-primary mb-4" size={40} />
           <p className="font-bold">Membuka antrean dapur...</p>
         </div>
@@ -103,7 +103,7 @@ const KitchenDisplay = () => {
         <div className="flex-1 flex flex-col items-center justify-center text-center opacity-30">
           <CheckCircle size={80} className="text-green-500 mb-6 animate-pulse" />
           <h3 className="text-2xl font-black text-white mb-2">Dapur Bersih!</h3>
-          <p className="text-gray-400 max-w-xs">Tidak ada antrean pesanan aktif saat ini.</p>
+          <p className="text-theme-muted max-w-xs">Tidak ada antrean pesanan aktif saat ini.</p>
         </div>
       ) : (
         <div className="flex-1 overflow-x-auto pb-6 flex gap-6 items-start scrollbar-hide">
@@ -120,13 +120,13 @@ const KitchenDisplay = () => {
                 {/* Header Card */}
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <span className="text-[10px] text-gray-500 uppercase font-black tracking-widest">Antrean #{idx + 1}</span>
+                    <span className="text-[10px] text-theme-secondary uppercase font-black tracking-widest">Antrean #{idx + 1}</span>
                     <h4 className="font-black text-lg text-white mt-0.5 truncate max-w-[150px]">
                       Order #{order.id.slice(0, 5)}
                     </h4>
                   </div>
                   <div className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black ${
-                    isLate ? 'bg-red-500/10 text-red-400' : 'bg-white/5 text-gray-400'
+                    isLate ? 'bg-red-500/10 text-red-400' : 'bg-theme-surface-soft text-theme-muted'
                   }`}>
                     <Clock size={10} />
                     <span>{getTimeElapsed(order.created_at)}</span>
@@ -134,7 +134,7 @@ const KitchenDisplay = () => {
                 </div>
 
                 {/* Divider */}
-                <div className="border-t border-white/5 my-3"></div>
+                <div className="border-t border-theme-border-soft my-3"></div>
 
                 {/* Items List */}
                 <div className="flex-1 overflow-y-auto space-y-3.5 my-4 pr-1">

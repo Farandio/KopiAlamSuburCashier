@@ -33,26 +33,26 @@ const LoginPage = ({ onLoginSuccess }) => {
       </div>
 
       <div className="relative z-10 w-full max-w-md">
-        <div className="glass-card p-10 relative overflow-hidden border-white/10">
+        <div className="glass-card p-10 relative overflow-hidden border-theme-border-strong">
           <div className="flex flex-col items-center mb-8">
-            <div className="w-16 h-16 rounded-2xl overflow-hidden mb-4 shadow-lg shadow-primary/20 border border-white/10 bg-white/5 flex items-center justify-center">
+            <div className="w-16 h-16 rounded-2xl overflow-hidden mb-4 shadow-lg shadow-primary/20 border border-theme-border-strong bg-theme-surface-soft flex items-center justify-center">
               <img src={logoImg} alt="Kopi Alam Subur Logo" className="w-full h-full object-cover" />
             </div>
             <h1 className="text-2xl font-bold text-white">Kopi Alam Subur</h1>
-            <p className="text-gray-400 text-sm">SaaS POS Multi-Tenant</p>
+            <p className="text-theme-muted text-sm">SaaS POS Multi-Tenant</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">Email Address</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-theme-secondary" size={18} />
                 <input 
                   type="email" 
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white focus:outline-none focus:border-primary transition-all"
+                  className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 pl-10 pr-4 text-white focus:outline-none focus:border-primary transition-all"
                   placeholder="owner@cafe.com"
                 />
               </div>
@@ -61,13 +61,13 @@ const LoginPage = ({ onLoginSuccess }) => {
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">Password</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-theme-secondary" size={18} />
                 <input 
                   type="password" 
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white focus:outline-none focus:border-primary transition-all"
+                  className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 pl-10 pr-4 text-white focus:outline-none focus:border-primary transition-all"
                   placeholder="••••••••"
                 />
               </div>
@@ -84,7 +84,7 @@ const LoginPage = ({ onLoginSuccess }) => {
             </button>
           </form>
 
-          <p className="mt-8 text-center text-gray-500 text-xs">
+          <p className="mt-8 text-center text-theme-secondary text-xs">
             © 2026 LID.DEVELOPER. All rights reserved.
           </p>
         </div>

@@ -134,7 +134,7 @@ const InventoryPage = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Inventory</h1>
-          <p className="text-gray-500">Kelola menu dan stok barang Anda</p>
+          <p className="text-theme-secondary">Kelola menu dan stok barang Anda</p>
         </div>
         <div className="flex gap-3">
           <button 
@@ -157,11 +157,11 @@ const InventoryPage = () => {
       {/* Tools */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={20} />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-theme-secondary" size={20} />
           <input 
             type="text" 
             placeholder="Cari produk..."
-            className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-primary transition-all"
+            className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-primary transition-all"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -171,7 +171,7 @@ const InventoryPage = () => {
       {/* Table */}
       <div className="glass-card overflow-hidden">
         {loading ? (
-          <div className="p-20 flex flex-col items-center justify-center gap-4 text-gray-500">
+          <div className="p-20 flex flex-col items-center justify-center gap-4 text-theme-secondary">
             <Loader2 className="animate-spin" size={40} />
             <p>Memuat data produk...</p>
           </div>
@@ -179,12 +179,12 @@ const InventoryPage = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="bg-white/5 border-b border-white/5">
-                  <th className="px-8 py-6 font-bold text-gray-400">Produk</th>
-                  <th className="px-8 py-6 font-bold text-gray-400">Kategori</th>
-                  <th className="px-8 py-6 font-bold text-gray-400">Harga</th>
-                  <th className="px-8 py-6 font-bold text-gray-400">Stok</th>
-                  <th className="px-8 py-6 font-bold text-gray-400">Aksi</th>
+                <tr className="bg-theme-surface-soft border-b border-theme-border-soft">
+                  <th className="px-8 py-6 font-bold text-theme-muted">Produk</th>
+                  <th className="px-8 py-6 font-bold text-theme-muted">Kategori</th>
+                  <th className="px-8 py-6 font-bold text-theme-muted">Harga</th>
+                  <th className="px-8 py-6 font-bold text-theme-muted">Stok</th>
+                  <th className="px-8 py-6 font-bold text-theme-muted">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -195,14 +195,14 @@ const InventoryPage = () => {
                             {p.image_url ? (
                                 <img src={p.image_url} alt={p.name} className="w-12 h-12 rounded-xl object-cover" />
                             ) : (
-                                <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center text-gray-500">
+                                <div className="w-12 h-12 bg-theme-surface-soft rounded-xl flex items-center justify-center text-theme-secondary">
                                     <ImageIcon size={20} />
                                 </div>
                             )}
                             <span className="font-bold">{p.name}</span>
                         </div>
                     </td>
-                    <td className="px-8 py-6 text-gray-400">{catDisplayName(p.category)}</td>
+                    <td className="px-8 py-6 text-theme-muted">{catDisplayName(p.category)}</td>
                     <td className="px-8 py-6 font-bold">Rp {Number(p.price).toLocaleString()}</td>
                     <td className="px-8 py-6">
                       <span className={`px-3 py-1 rounded-full text-xs font-bold ${p.stock < 10 ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'}`}>
@@ -213,13 +213,13 @@ const InventoryPage = () => {
                       <div className="flex gap-2">
                         <button 
                           onClick={() => handleOpenModal(p)}
-                          className="p-2 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-all"
+                          className="p-2 hover:bg-theme-surface-strong rounded-lg text-theme-muted hover:text-white transition-all"
                         >
                           <Edit2 size={18} />
                         </button>
                         <button 
                           onClick={() => handleDelete(p.id)}
-                          className="p-2 hover:bg-red-500/10 rounded-lg text-gray-400 hover:text-red-500 transition-all"
+                          className="p-2 hover:bg-red-500/10 rounded-lg text-theme-muted hover:text-red-500 transition-all"
                         >
                           <Trash2 size={18} />
                         </button>
@@ -239,7 +239,7 @@ const InventoryPage = () => {
           <div className="glass-card w-full max-w-lg p-8 animate-in zoom-in duration-300">
             <div className="flex items-center justify-between mb-8">
               <h2 className="text-2xl font-bold">{editingProduct ? 'Edit Produk' : 'Tambah Produk Baru'}</h2>
-              <button onClick={() => setShowModal(false)} className="text-gray-500 hover:text-white">
+              <button onClick={() => setShowModal(false)} className="text-theme-secondary hover:text-white">
                 <X size={24} />
               </button>
             </div>
@@ -247,41 +247,41 @@ const InventoryPage = () => {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">Nama Produk</label>
+                  <label className="block text-sm font-medium text-theme-muted mb-2">Nama Produk</label>
                   <input 
                     type="text" 
                     required
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary"
+                    className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 focus:outline-none focus:border-primary"
                     value={formData.name}
                     onChange={(e) => setFormData({...formData, name: e.target.value})}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-400 mb-2">Harga (Rp)</label>
+                    <label className="block text-sm font-medium text-theme-muted mb-2">Harga (Rp)</label>
                     <input 
                       type="number" 
                       required
-                      className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary"
+                      className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 focus:outline-none focus:border-primary"
                       value={formData.price}
                       onChange={(e) => setFormData({...formData, price: e.target.value})}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-400 mb-2">Stok Awal</label>
+                    <label className="block text-sm font-medium text-theme-muted mb-2">Stok Awal</label>
                     <input 
                       type="number" 
                       required
-                      className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary"
+                      className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 focus:outline-none focus:border-primary"
                       value={formData.stock}
                       onChange={(e) => setFormData({...formData, stock: e.target.value})}
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">Kategori</label>
+                  <label className="block text-sm font-medium text-theme-muted mb-2">Kategori</label>
                   <select 
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary"
+                    className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 focus:outline-none focus:border-primary"
                     value={formData.category}
                     onChange={(e) => setFormData({...formData, category: e.target.value})}
                   >
@@ -292,11 +292,11 @@ const InventoryPage = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">URL Gambar (Opsional)</label>
+                  <label className="block text-sm font-medium text-theme-muted mb-2">URL Gambar (Opsional)</label>
                   <input 
                     type="text" 
                     placeholder="https://example.com/image.jpg"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary"
+                    className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 focus:outline-none focus:border-primary"
                     value={formData.image_url}
                     onChange={(e) => setFormData({...formData, image_url: e.target.value})}
                   />
@@ -317,17 +317,17 @@ const InventoryPage = () => {
             <div className="glass-card w-full max-w-md p-8 animate-in zoom-in duration-300">
                 <div className="flex items-center justify-between mb-8">
                     <h2 className="text-2xl font-bold">Kelola Kategori</h2>
-                    <button onClick={() => setShowCategoryModal(false)} className="text-gray-500 hover:text-white">
+                    <button onClick={() => setShowCategoryModal(false)} className="text-theme-secondary hover:text-white">
                         <X size={24} />
                     </button>
                 </div>
 
                 <form onSubmit={handleAddCategory} className="mb-8">
-                    <label className="block text-sm font-medium text-gray-400 mb-2">Tambah Kategori Baru</label>
+                    <label className="block text-sm font-medium text-theme-muted mb-2">Tambah Kategori Baru</label>
                     <div className="flex gap-2">
                         <input 
                             type="text" 
-                            className="flex-1 bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary"
+                            className="flex-1 bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 focus:outline-none focus:border-primary"
                             value={newCategoryName}
                             onChange={(e) => setNewCategoryName(e.target.value)}
                             placeholder="Misal: Snack"
@@ -339,9 +339,9 @@ const InventoryPage = () => {
                 </form>
 
                 <div className="space-y-2">
-                    <p className="text-sm font-medium text-gray-400 mb-4">Daftar Kategori:</p>
+                    <p className="text-sm font-medium text-theme-muted mb-4">Daftar Kategori:</p>
                     {categories.map(cat => (
-                        <div key={cat.id} className="flex items-center justify-between p-4 bg-white/5 rounded-xl">
+                        <div key={cat.id} className="flex items-center justify-between p-4 bg-theme-surface-soft rounded-xl">
                             <span>{catDisplayName(cat.name)}</span>
                             <button 
                                 onClick={async () => {

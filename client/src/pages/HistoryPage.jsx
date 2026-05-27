@@ -212,30 +212,30 @@ const HistoryPage = () => {
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
-        <div><h1 className="text-3xl font-bold">Riwayat Transaksi</h1><p className="text-gray-500">Log lengkap penjualan harian Anda</p></div>
+        <div><h1 className="text-3xl font-bold">Riwayat Transaksi</h1><p className="text-theme-secondary">Log lengkap penjualan harian Anda</p></div>
       </div>
 
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={20} />
-          <input type="text" placeholder="Cari..." className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-primary transition-all" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-theme-secondary" size={20} />
+          <input type="text" placeholder="Cari..." className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-primary transition-all" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
         </div>
-        <input type="date" className="bg-white/5 border border-white/10 rounded-2xl py-4 px-6 focus:outline-none focus:border-primary text-gray-300 cursor-pointer" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} />
+        <input type="date" className="bg-theme-surface-soft border border-theme-border-strong rounded-2xl py-4 px-6 focus:outline-none focus:border-primary text-gray-300 cursor-pointer" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} />
         <button onClick={handlePrintReport} className="premium-button bg-primary text-white shadow-lg shadow-primary/20"><Printer size={20} /> Cetak Laporan Premium</button>
-        <button onClick={exportToCSV} className="premium-button bg-white/5 text-gray-400"><Download size={20} /></button>
+        <button onClick={exportToCSV} className="premium-button bg-theme-surface-soft text-theme-muted"><Download size={20} /></button>
       </div>
 
       <div className="space-y-4">
         {loading ? (
-          <div className="p-20 flex flex-col items-center justify-center gap-4 text-gray-500"><Loader2 className="animate-spin" size={40} /></div>
+          <div className="p-20 flex flex-col items-center justify-center gap-4 text-theme-secondary"><Loader2 className="animate-spin" size={40} /></div>
         ) : (
           filteredTransactions.map((tx, idx) => (
             <div key={tx.id || idx} onClick={() => setSelectedTx(tx)} className="glass-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.05]">
               <div className="flex items-center gap-6">
-                <div className="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-primary"><FileText size={24} /></div>
-                <div><h4 className="font-bold text-lg">#{tx.id}</h4><p className="text-sm text-gray-500">{new Date(tx.created_at).toLocaleString()}</p></div>
+                <div className="w-14 h-14 bg-theme-surface-soft rounded-2xl flex items-center justify-center text-primary"><FileText size={24} /></div>
+                <div><h4 className="font-bold text-lg">#{tx.id}</h4><p className="text-sm text-theme-secondary">{new Date(tx.created_at).toLocaleString()}</p></div>
               </div>
-              <div className="flex items-center gap-8"><div className="text-right"><p className="text-xl font-bold text-primary">Rp {tx.total_amount.toLocaleString()}</p><span className="text-xs text-gray-500">{tx.user_name} • {tx.payment_method}</span></div><ChevronRight className="text-gray-700" /></div>
+              <div className="flex items-center gap-8"><div className="text-right"><p className="text-xl font-bold text-primary">Rp {tx.total_amount.toLocaleString()}</p><span className="text-xs text-theme-secondary">{tx.user_name} • {tx.payment_method}</span></div><ChevronRight className="text-gray-700" /></div>
             </div>
           ))
         )}
@@ -244,10 +244,10 @@ const HistoryPage = () => {
       {selectedTx && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-dark/80 backdrop-blur-md">
           <div className="bg-white text-gray-900 w-full max-w-md p-8 rounded-3xl shadow-2xl relative animate-in zoom-in duration-300">
-            <button onClick={() => setSelectedTx(null)} className="absolute top-6 right-6 text-gray-400"><X size={24} /></button>
+            <button onClick={() => setSelectedTx(null)} className="absolute top-6 right-6 text-theme-muted"><X size={24} /></button>
             <div className="text-center mb-8">
               <h2 className="text-2xl font-black text-primary uppercase leading-tight">{tenantSettings?.name || 'Kopi Alam Subur'}</h2>
-              <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">{tenantSettings?.address}</p>
+              <p className="text-[10px] text-theme-secondary uppercase font-bold tracking-widest">{tenantSettings?.address}</p>
             </div>
             <div className="border-y border-dashed border-gray-200 py-4 mb-6 text-sm space-y-1">
                 <div className="flex justify-between"><span>No. Transaksi</span><span className="font-bold">#{selectedTx.id}</span></div>

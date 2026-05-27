@@ -7,6 +7,13 @@
   --color-dark: var(--bg-page);
   --color-glass: var(--bg-surface);
   --color-glass-border: var(--border-subtle);
+  
+  --color-theme-muted: var(--text-muted);
+  --color-theme-secondary: var(--text-secondary);
+  --color-theme-surface-soft: var(--bg-surface);
+  --color-theme-surface-strong: var(--bg-surface-hover);
+  --color-theme-border-soft: var(--border-subtle);
+  --color-theme-border-strong: var(--border-subtle-hover);
 }
 
 @layer base {
@@ -35,16 +42,16 @@
 
   :root.light {
     --bg-page: #F5F0E8;
-    --bg-surface: rgba(139, 69, 19, 0.04);
-    --bg-surface-hover: rgba(139, 69, 19, 0.08);
-    --bg-surface-solid: #EDE7DB;
-    --border-subtle: rgba(139, 69, 19, 0.12);
-    --border-subtle-hover: rgba(139, 69, 19, 0.25);
+    --bg-surface: rgba(30, 20, 10, 0.04);
+    --bg-surface-hover: rgba(30, 20, 10, 0.08);
+    --bg-surface-solid: #EBE4D5;
+    --border-subtle: rgba(30, 20, 10, 0.1);
+    --border-subtle-hover: rgba(30, 20, 10, 0.2);
     --text-main: #1a1207;
-    --text-secondary: #6D5C52;
-    --text-muted: #9C8B80;
-    --input-bg: rgba(139, 69, 19, 0.05);
-    --input-border: rgba(139, 69, 19, 0.15);
+    --text-secondary: #5A4B42;
+    --text-muted: #8B7A6D;
+    --input-bg: rgba(30, 20, 10, 0.03);
+    --input-border: rgba(30, 20, 10, 0.15);
     --overlay-bg: rgba(245, 240, 232, 0.9);
     --sidebar-bg: rgba(30, 20, 10, 0.95);
     --scrollbar-thumb: rgba(139, 69, 19, 0.15);

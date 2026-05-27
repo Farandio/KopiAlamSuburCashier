@@ -50,7 +50,7 @@ const ProductCard = React.memo(({ product, onAdd }) => {
       </div>
       <h3 className="font-bold text-lg mb-1 truncate">{product.name}</h3>
       <p className="text-primary font-bold text-xl mt-auto">Rp {product.price.toLocaleString()}</p>
-      <div className="mt-3 flex items-center text-xs text-gray-500 gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="mt-3 flex items-center text-xs text-theme-secondary gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
         <span>Klik untuk tambah</span>
         <ChevronRight size={12} />
       </div>
@@ -303,7 +303,7 @@ const CashierPOS = () => {
 
   if (checkingShift) {
     return (
-      <div className="h-full flex flex-col items-center justify-center text-gray-500 py-20">
+      <div className="h-full flex flex-col items-center justify-center text-theme-secondary py-20">
         <Loader2 className="animate-spin mb-4 text-primary" size={40} />
         <p>Memeriksa status shift kasir...</p>
       </div>
@@ -318,17 +318,17 @@ const CashierPOS = () => {
             <Store size={32} />
           </div>
           <h2 className="text-2xl font-bold mb-2">Buka Shift Kasir</h2>
-          <p className="text-gray-400 text-sm mb-6 leading-relaxed">
+          <p className="text-theme-muted text-sm mb-6 leading-relaxed">
             Sebelum memulai transaksi hari ini, masukkan jumlah modal kas awal di laci uang Anda.
           </p>
           <div className="space-y-4 mb-8">
             <div>
-              <label className="text-[10px] uppercase font-bold text-gray-500 mb-1 block">Modal Awal Kas</label>
+              <label className="text-[10px] uppercase font-bold text-theme-secondary mb-1 block">Modal Awal Kas</label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">Rp</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-theme-muted font-bold">Rp</span>
                 <input 
                   type="number" 
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 font-bold focus:border-primary focus:outline-none"
+                  className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-2xl py-4 pl-12 pr-4 font-bold focus:border-primary focus:outline-none"
                   placeholder="0"
                   value={startingCash}
                   onChange={(e) => setStartingCash(e.target.value)}
@@ -355,11 +355,11 @@ const CashierPOS = () => {
         {/* Header Tools */}
         <div className="flex flex-col md:flex-row gap-4 mb-8">
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={20} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-theme-secondary" size={20} />
             <input 
               type="text" 
               placeholder="Cari menu favorit..."
-              className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-primary transition-all"
+              className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-primary transition-all"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -378,7 +378,7 @@ const CashierPOS = () => {
                 onClick={() => setActiveCategory(cat.name)}
                 className={`
                   px-6 py-4 rounded-2xl font-bold whitespace-nowrap transition-all
-                  ${activeCategory === cat.name ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-white/5 text-gray-400 hover:bg-white/10'}
+                  ${activeCategory === cat.name ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-theme-surface-soft text-theme-muted hover:bg-theme-surface-strong'}
                 `}
               >
                 {catDisplayName(cat.name)}
@@ -417,15 +417,15 @@ const CashierPOS = () => {
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm md:hidden -z-10" onClick={() => setIsCartOpen(false)}></div>
         )}
 
-        <div className="h-full glass-card overflow-hidden flex flex-col border-none md:border md:border-white/5 rounded-none md:rounded-3xl shadow-2xl">
-          <div className="p-5 border-b border-white/5 flex items-center justify-between">
+        <div className="h-full glass-card overflow-hidden flex flex-col border-none md:border md:border-theme-border-soft rounded-none md:rounded-3xl shadow-2xl">
+          <div className="p-5 border-b border-theme-border-soft flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2.5 bg-primary/10 text-primary rounded-xl">
                 <ShoppingCart size={18} />
               </div>
               <h2 className="text-lg font-bold">Detail Pesanan</h2>
             </div>
-            <button className="md:hidden text-gray-500" onClick={() => setIsCartOpen(false)}>
+            <button className="md:hidden text-theme-secondary" onClick={() => setIsCartOpen(false)}>
               <Trash2 size={20} />
             </button>
           </div>
@@ -433,14 +433,14 @@ const CashierPOS = () => {
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {items.map((item) => (
               <div key={item.id} className="flex gap-3 items-center">
-                <div className="w-11 h-11 bg-white/5 rounded-xl flex items-center justify-center text-xl text-primary shrink-0 transition-transform hover:scale-105">
+                <div className="w-11 h-11 bg-theme-surface-soft rounded-xl flex items-center justify-center text-xl text-primary shrink-0 transition-transform hover:scale-105">
                   {item.image || <Coffee size={20} />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <h4 className="font-bold text-sm truncate">{item.name}</h4>
-                  <p className="text-xs text-gray-500">Rp {item.price.toLocaleString()}</p>
+                  <p className="text-xs text-theme-secondary">Rp {item.price.toLocaleString()}</p>
                 </div>
-                <div className="flex items-center gap-2.5 bg-white/5 p-1.5 rounded-xl">
+                <div className="flex items-center gap-2.5 bg-theme-surface-soft p-1.5 rounded-xl">
                   <button 
                     onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}
                     className="p-1 hover:text-primary transition-colors active:scale-90"
@@ -468,26 +468,26 @@ const CashierPOS = () => {
             )}
           </div>
 
-          <div className="p-5 bg-white/5 border-t border-white/5">
+          <div className="p-5 bg-theme-surface-soft border-t border-theme-border-soft">
             {/* Payment Method Selector */}
             <div className="mb-6">
-                <p className="text-sm font-bold text-gray-500 mb-3">Metode Pembayaran</p>
+                <p className="text-sm font-bold text-theme-secondary mb-3">Metode Pembayaran</p>
                 <div className="grid grid-cols-3 gap-2">
                     <button 
                         onClick={() => setPaymentMethod('cash')}
-                        className={`py-3 rounded-xl text-xs font-bold transition-all border ${paymentMethod === 'cash' ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-white/5 text-gray-400 border-transparent hover:bg-white/10'}`}
+                        className={`py-3 rounded-xl text-xs font-bold transition-all border ${paymentMethod === 'cash' ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-theme-surface-soft text-theme-muted border-transparent hover:bg-theme-surface-strong'}`}
                     >
                         Cash
                     </button>
                     <button 
                         onClick={() => setPaymentMethod('qris')}
-                        className={`py-3 rounded-xl text-xs font-bold transition-all border ${paymentMethod === 'qris' ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-white/5 text-gray-400 border-transparent hover:bg-white/10'}`}
+                        className={`py-3 rounded-xl text-xs font-bold transition-all border ${paymentMethod === 'qris' ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-theme-surface-soft text-theme-muted border-transparent hover:bg-theme-surface-strong'}`}
                     >
                         QRIS
                     </button>
                     <button 
                         onClick={() => setPaymentMethod('transfer')}
-                        className={`py-3 rounded-xl text-xs font-bold transition-all border ${paymentMethod === 'transfer' ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-white/5 text-gray-400 border-transparent hover:bg-white/10'}`}
+                        className={`py-3 rounded-xl text-xs font-bold transition-all border ${paymentMethod === 'transfer' ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-theme-surface-soft text-theme-muted border-transparent hover:bg-theme-surface-strong'}`}
                     >
                         Transfer
                     </button>
@@ -498,12 +498,12 @@ const CashierPOS = () => {
             {paymentMethod === 'cash' && items.length > 0 && (
                 <div className="mb-6 space-y-3 animate-in slide-in-from-top-2 duration-300">
                     <div>
-                        <label className="text-[10px] uppercase font-bold text-gray-500 mb-1 block">Uang Diterima</label>
+                        <label className="text-[10px] uppercase font-bold text-theme-secondary mb-1 block">Uang Diterima</label>
                         <div className="relative">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-bold">Rp</span>
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-theme-secondary font-bold">Rp</span>
                             <input 
                                 type="number" 
-                                className="w-full bg-white/10 border border-white/10 rounded-xl py-3 pl-10 pr-4 font-bold focus:border-primary focus:outline-none"
+                                className="w-full bg-theme-surface-strong border border-theme-border-strong rounded-xl py-3 pl-10 pr-4 font-bold focus:border-primary focus:outline-none"
                                 placeholder="0"
                                 value={cashReceived}
                                 onChange={(e) => setCashReceived(e.target.value)}
@@ -570,7 +570,7 @@ const CashierPOS = () => {
                     <p className="text-[10px] uppercase font-bold text-primary mb-1">Rekening Tujuan</p>
                     <p className="text-sm font-black">{tenantSettings.bank_name}</p>
                     <p className="text-lg font-bold tracking-wider">{tenantSettings.bank_account_number}</p>
-                    <p className="text-xs text-gray-500">a.n {tenantSettings.bank_account_name}</p>
+                    <p className="text-xs text-theme-secondary">a.n {tenantSettings.bank_account_name}</p>
                 </div>
             )}
 
@@ -595,7 +595,7 @@ const CashierPOS = () => {
                     </button>
                   </div>
                 ) : availableDiscounts.length > 0 && (
-                  <button type="button" onClick={() => setShowDiscountPicker(true)} className="w-full flex items-center justify-center gap-2 py-3 bg-white/5 border border-dashed border-white/15 rounded-xl text-xs font-bold text-gray-400 hover:bg-white/10 hover:text-purple-400 hover:border-purple-500/30 transition-all">
+                  <button type="button" onClick={() => setShowDiscountPicker(true)} className="w-full flex items-center justify-center gap-2 py-3 bg-theme-surface-soft border border-dashed border-white/15 rounded-xl text-xs font-bold text-theme-muted hover:bg-theme-surface-strong hover:text-purple-400 hover:border-purple-500/30 transition-all">
                     <Tag size={14} /> Gunakan Diskon
                   </button>
                 )}
@@ -604,8 +604,8 @@ const CashierPOS = () => {
 
             <div className="space-y-3 mb-8">
               {/* Customer Selection */}
-              <div className="flex justify-between items-center py-2 border-b border-white/5 border-dashed mb-2">
-                <span className="text-gray-400">Pelanggan</span>
+              <div className="flex justify-between items-center py-2 border-b border-theme-border-soft border-dashed mb-2">
+                <span className="text-theme-muted">Pelanggan</span>
                 {selectedCustomer ? (
                   <button onClick={() => setShowCustomerPicker(true)} className="flex items-center gap-2 bg-blue-500/10 text-blue-400 px-3 py-1.5 rounded-lg hover:bg-blue-500/20 transition-all group">
                     <UserCircle size={16} />
@@ -613,18 +613,18 @@ const CashierPOS = () => {
                     <button onClick={(e) => { e.stopPropagation(); setSelectedCustomer(null); }} className="ml-1 opacity-50 hover:opacity-100 hover:text-white"><XIcon size={14} /></button>
                   </button>
                 ) : (
-                  <button onClick={() => setShowCustomerPicker(true)} className="flex items-center gap-2 bg-white/5 text-gray-300 px-3 py-1.5 rounded-lg hover:bg-white/10 transition-all text-sm font-bold">
+                  <button onClick={() => setShowCustomerPicker(true)} className="flex items-center gap-2 bg-theme-surface-soft text-gray-300 px-3 py-1.5 rounded-lg hover:bg-theme-surface-strong transition-all text-sm font-bold">
                     <Plus size={16} /> Pilih
                   </button>
                 )}
               </div>
 
               {/* Subtotal & Tax */}
-              <div className="flex justify-between text-gray-400">
+              <div className="flex justify-between text-theme-muted">
                 <span>Subtotal</span>
                 <span>Rp {subtotal.toLocaleString()}</span>
               </div>
-              <div className="flex justify-between text-gray-400">
+              <div className="flex justify-between text-theme-muted">
                 <span>Pajak ({tenantSettings?.tax_rate || 0}%)</span>
                 <span>Rp {tax.toLocaleString()}</span>
               </div>
@@ -675,24 +675,24 @@ const CashierPOS = () => {
           <div className="glass-card bg-[var(--bg-surface-solid)] w-full max-w-sm rounded-t-3xl md:rounded-3xl p-6 animate-in slide-in-from-bottom-4 duration-300" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2"><UserCircle size={20} className="text-blue-400" /><h3 className="font-bold text-lg">Pilih Pelanggan</h3></div>
-              <button onClick={() => setShowCustomerPicker(false)} className="p-1.5 text-gray-500 hover:text-gray-900"><XIcon size={20} /></button>
+              <button onClick={() => setShowCustomerPicker(false)} className="p-1.5 text-theme-secondary hover:text-gray-900"><XIcon size={20} /></button>
             </div>
             <div className="space-y-2 max-h-[50vh] overflow-y-auto">
               {availableCustomers.map(cust => (
-                <button key={cust.id} onClick={() => { setSelectedCustomer(cust); setShowCustomerPicker(false); audioService.playPop(); }} className="w-full flex items-center gap-4 p-4 bg-white/5 hover:bg-blue-500/10 border border-white/10 hover:border-blue-500/20 rounded-xl transition-all text-left group">
+                <button key={cust.id} onClick={() => { setSelectedCustomer(cust); setShowCustomerPicker(false); audioService.playPop(); }} className="w-full flex items-center gap-4 p-4 bg-theme-surface-soft hover:bg-blue-500/10 border border-theme-border-strong hover:border-blue-500/20 rounded-xl transition-all text-left group">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${cust.customer_type === 'VIP' ? 'bg-amber-500/10 text-amber-500' : 'bg-blue-500/10 text-blue-400'}`}>
                     <UserCircle size={20} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-sm truncate">{cust.name}</p>
-                    <p className="text-xs text-gray-500 truncate">{cust.phone || cust.email || 'Tidak ada kontak'}</p>
+                    <p className="text-xs text-theme-secondary truncate">{cust.phone || cust.email || 'Tidak ada kontak'}</p>
                   </div>
-                  <ChevronRight size={16} className="text-gray-500 group-hover:text-blue-400 transition-colors" />
+                  <ChevronRight size={16} className="text-theme-secondary group-hover:text-blue-400 transition-colors" />
                 </button>
               ))}
               {availableCustomers.length === 0 && (
                 <div className="text-center py-8">
-                  <p className="text-gray-500 text-sm">Belum ada pelanggan.</p>
+                  <p className="text-theme-secondary text-sm">Belum ada pelanggan.</p>
                   <p className="text-xs text-gray-600 mt-1">Tambahkan di menu Pengaturan.</p>
                 </div>
               )}
@@ -708,26 +708,26 @@ const CashierPOS = () => {
           <div className="glass-card bg-[var(--bg-surface-solid)] w-full max-w-sm rounded-t-3xl md:rounded-3xl p-6 animate-in slide-in-from-bottom-4 duration-300" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2"><Tag size={20} className="text-purple-400" /><h3 className="font-bold text-lg">Pilih Diskon</h3></div>
-              <button onClick={() => setShowDiscountPicker(false)} className="p-1.5 text-gray-500 hover:text-white"><XIcon size={20} /></button>
+              <button onClick={() => setShowDiscountPicker(false)} className="p-1.5 text-theme-secondary hover:text-white"><XIcon size={20} /></button>
             </div>
             <div className="space-y-2 max-h-[50vh] overflow-y-auto">
               {availableDiscounts.map(disc => (
-                <button key={disc.id} onClick={() => { setSelectedDiscount(disc); setShowDiscountPicker(false); audioService.playPop(); }} className="w-full flex items-center gap-4 p-4 bg-white/5 hover:bg-purple-500/10 border border-white/10 hover:border-purple-500/20 rounded-xl transition-all text-left group">
+                <button key={disc.id} onClick={() => { setSelectedDiscount(disc); setShowDiscountPicker(false); audioService.playPop(); }} className="w-full flex items-center gap-4 p-4 bg-theme-surface-soft hover:bg-purple-500/10 border border-theme-border-strong hover:border-purple-500/20 rounded-xl transition-all text-left group">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${disc.type === 'percentage' ? 'bg-purple-500/10 text-purple-400' : 'bg-green-500/10 text-green-400'}`}>
                     {disc.type === 'percentage' ? <Percent size={18} /> : <span className="text-sm font-black">Rp</span>}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-sm truncate">{disc.name}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-theme-secondary">
                       {disc.type === 'percentage' ? `Potongan ${disc.value}%` : `Potongan Rp ${Number(disc.value).toLocaleString()}`}
                       {disc.type === 'percentage' && subtotal > 0 && <span className="text-purple-400 ml-1">(-Rp {Math.round(subtotal * disc.value / 100).toLocaleString()})</span>}
                     </p>
                   </div>
-                  <ChevronRight size={16} className="text-gray-500 group-hover:text-purple-400 transition-colors" />
+                  <ChevronRight size={16} className="text-theme-secondary group-hover:text-purple-400 transition-colors" />
                 </button>
               ))}
               {availableDiscounts.length === 0 && (
-                <div className="py-8 text-center text-gray-500">
+                <div className="py-8 text-center text-theme-secondary">
                   <Percent size={32} className="mx-auto mb-2 opacity-30" />
                   <p className="text-sm font-bold">Tidak ada diskon aktif</p>
                 </div>
@@ -744,7 +744,7 @@ const CashierPOS = () => {
               <CheckCircle2 size={56} />
             </div>
             <h2 className="text-3xl font-bold mb-3">Selesai!</h2>
-            <p className="text-gray-400 leading-relaxed mb-8">Transaksi telah berhasil diproses.</p>
+            <p className="text-theme-muted leading-relaxed mb-8">Transaksi telah berhasil diproses.</p>
             
             <div className="space-y-3">
                 <button 
@@ -756,7 +756,7 @@ const CashierPOS = () => {
                 </button>
                 <button 
                     onClick={() => setShowSuccess(false)}
-                    className="w-full py-4 text-gray-500 font-bold hover:text-white transition-all"
+                    className="w-full py-4 text-theme-secondary font-bold hover:text-white transition-all"
                 >
                     Tutup
                 </button>
@@ -858,29 +858,29 @@ const CashierPOS = () => {
               <Lock size={32} />
             </div>
             <h2 className="text-2xl font-bold mb-2">Tutup Shift & Rekap Laci</h2>
-            <p className="text-gray-400 text-sm mb-6 leading-relaxed">
+            <p className="text-theme-muted text-sm mb-6 leading-relaxed">
               Selesaikan shift saat ini dan hitung uang fisik yang ada di laci kasir Anda.
             </p>
 
             <div className="space-y-4 mb-8">
-              <div className="p-4 bg-white/5 border border-white/5 rounded-2xl space-y-2">
-                <div className="flex justify-between text-sm text-gray-400">
+              <div className="p-4 bg-theme-surface-soft border border-theme-border-soft rounded-2xl space-y-2">
+                <div className="flex justify-between text-sm text-theme-muted">
                   <span>Modal Awal:</span>
                   <span className="font-bold text-white">Rp {activeShift?.starting_cash?.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between text-sm text-gray-400">
+                <div className="flex justify-between text-sm text-theme-muted">
                   <span>Estimasi Uang Tunai di Laci:</span>
                   <span className="font-bold text-primary text-lg">Rp {expectedCashInDrawer.toLocaleString()}</span>
                 </div>
               </div>
 
               <div>
-                <label className="text-[10px] uppercase font-bold text-gray-500 mb-1 block">Uang Fisik Aktual di Laci</label>
+                <label className="text-[10px] uppercase font-bold text-theme-secondary mb-1 block">Uang Fisik Aktual di Laci</label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">Rp</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-theme-muted font-bold">Rp</span>
                   <input 
                     type="number" 
-                    className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 font-bold focus:border-red-500 focus:outline-none"
+                    className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-2xl py-4 pl-12 pr-4 font-bold focus:border-red-500 focus:outline-none"
                     placeholder="0"
                     value={actualCash}
                     onChange={(e) => setActualCash(e.target.value)}
@@ -909,7 +909,7 @@ const CashierPOS = () => {
             <div className="flex gap-4">
               <button 
                 onClick={() => setShowCloseShiftModal(false)}
-                className="flex-1 py-4 text-gray-500 font-bold hover:text-white transition-all active:scale-95"
+                className="flex-1 py-4 text-theme-secondary font-bold hover:text-white transition-all active:scale-95"
               >
                 Batal
               </button>

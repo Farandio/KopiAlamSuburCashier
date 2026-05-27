@@ -2,7 +2,7 @@ import React from 'react';
 
 const Skeleton = ({ className = "" }) => {
   return (
-    <div className={`animate-pulse bg-white/10 rounded-xl ${className}`}></div>
+    <div className={`animate-pulse bg-theme-surface-strong rounded-xl ${className}`}></div>
   );
 };
 

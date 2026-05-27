@@ -377,7 +377,7 @@ const SettingsPage = () => {
     <div className="max-w-4xl mx-auto pb-20 px-4">
       <div className="mb-6">
         <h1 className="text-3xl font-bold">Pengaturan</h1>
-        <p className="text-gray-500 text-sm">Kelola bisnis, pembayaran, dan perangkat</p>
+        <p className="text-theme-secondary text-sm">Kelola bisnis, pembayaran, dan perangkat</p>
       </div>
 
       {/* Tab Navigation */}
@@ -386,7 +386,7 @@ const SettingsPage = () => {
           const Icon = TAB_ICONS[tab.icon];
           return (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all ${
-              activeTab === tab.id ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-white/5 border border-white/10 text-gray-400 hover:bg-white/10'
+              activeTab === tab.id ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-theme-surface-soft border border-theme-border-strong text-theme-muted hover:bg-theme-surface-strong'
             }`}>
               <Icon size={16} />{tab.label}
             </button>
@@ -404,17 +404,17 @@ const SettingsPage = () => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {outlets.map(outlet => (
-                    <div key={outlet.id} className="p-5 bg-white/5 border border-white/10 rounded-2xl flex justify-between items-start group">
+                    <div key={outlet.id} className="p-5 bg-theme-surface-soft border border-theme-border-strong rounded-2xl flex justify-between items-start group">
                         <div>
                             <div className="flex items-center gap-2 mb-1">
                                 <p className="font-bold">{outlet.name}</p>
                                 {outlet.is_main === 1 && <span className="text-[9px] bg-primary/20 text-primary px-2 py-0.5 rounded-full font-black uppercase tracking-tighter">Utama</span>}
                             </div>
-                            <p className="text-xs text-gray-500 flex items-center gap-1"><MapPin size={12} /> {outlet.address || 'Alamat belum diset'}</p>
+                            <p className="text-xs text-theme-secondary flex items-center gap-1"><MapPin size={12} /> {outlet.address || 'Alamat belum diset'}</p>
                         </div>
                         <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                            <button type="button" onClick={() => { setEditingOutlet(outlet); setNewOutlet({ name: outlet.name, address: outlet.address, phone: outlet.phone }); setShowAddOutlet(true); }} className="p-2 text-gray-500 hover:text-white"><Edit2 size={16} /></button>
-                            {!outlet.is_main && <button type="button" onClick={() => handleDeleteOutlet(outlet.id)} className="p-2 text-gray-500 hover:text-red-500"><Trash2 size={16} /></button>}
+                            <button type="button" onClick={() => { setEditingOutlet(outlet); setNewOutlet({ name: outlet.name, address: outlet.address, phone: outlet.phone }); setShowAddOutlet(true); }} className="p-2 text-theme-secondary hover:text-white"><Edit2 size={16} /></button>
+                            {!outlet.is_main && <button type="button" onClick={() => handleDeleteOutlet(outlet.id)} className="p-2 text-theme-secondary hover:text-red-500"><Trash2 size={16} /></button>}
                         </div>
                     </div>
                 ))}
@@ -425,8 +425,8 @@ const SettingsPage = () => {
         <section className="glass-card p-8 space-y-6">
           <div className="flex items-center gap-3 mb-2"><Store className="text-primary" size={24} /><h2 className="text-xl font-bold">Profil Bisnis</h2></div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div><label className="block text-sm font-medium text-gray-400 mb-2">Nama Bisnis Utama</label><input type="text" className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary" value={settings.name || ''} onChange={(e) => setSettings({...settings, name: e.target.value})} /></div>
-            <div><label className="block text-sm font-medium text-gray-400 mb-2">No. Kontak Pusat</label><input type="text" className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary" value={settings.phone || ''} onChange={(e) => setSettings({...settings, phone: e.target.value})} /></div>
+            <div><label className="block text-sm font-medium text-theme-muted mb-2">Nama Bisnis Utama</label><input type="text" className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 focus:outline-none focus:border-primary" value={settings.name || ''} onChange={(e) => setSettings({...settings, name: e.target.value})} /></div>
+            <div><label className="block text-sm font-medium text-theme-muted mb-2">No. Kontak Pusat</label><input type="text" className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 focus:outline-none focus:border-primary" value={settings.phone || ''} onChange={(e) => setSettings({...settings, phone: e.target.value})} /></div>
           </div>
         </section>
 
@@ -439,26 +439,26 @@ const SettingsPage = () => {
         <form onSubmit={handleSubmit} className="space-y-8">
         <section className="glass-card p-8 space-y-6">
           <div className="flex items-center gap-3 mb-2"><Banknote className="text-green-400" size={24} /><h2 className="text-xl font-bold">Pengaturan Pembayaran</h2></div>
-          <p className="text-sm text-gray-500 -mt-4">Kelola rekening transfer dan gambar QRIS toko Anda</p>
+          <p className="text-sm text-theme-secondary -mt-4">Kelola rekening transfer dan gambar QRIS toko Anda</p>
           
           {/* Rekening Transfer */}
-          <div className="p-6 bg-white/5 border border-white/10 rounded-2xl space-y-5">
+          <div className="p-6 bg-theme-surface-soft border border-theme-border-strong rounded-2xl space-y-5">
             <div className="flex items-center gap-2 mb-2">
               <CreditCard size={18} className="text-primary" />
               <h3 className="font-bold">Rekening Transfer Bank</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Nama Bank</label>
-                <input type="text" className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="BCA / BRI / Mandiri" value={settings.bank_name || ''} onChange={(e) => setSettings({...settings, bank_name: e.target.value})} />
+                <label className="block text-xs font-bold text-theme-muted uppercase mb-2">Nama Bank</label>
+                <input type="text" className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="BCA / BRI / Mandiri" value={settings.bank_name || ''} onChange={(e) => setSettings({...settings, bank_name: e.target.value})} />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Nomor Rekening</label>
-                <input type="text" className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary font-mono tracking-wider" placeholder="1234567890" value={settings.bank_account_number || ''} onChange={(e) => setSettings({...settings, bank_account_number: e.target.value})} />
+                <label className="block text-xs font-bold text-theme-muted uppercase mb-2">Nomor Rekening</label>
+                <input type="text" className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 focus:outline-none focus:border-primary font-mono tracking-wider" placeholder="1234567890" value={settings.bank_account_number || ''} onChange={(e) => setSettings({...settings, bank_account_number: e.target.value})} />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Atas Nama</label>
-                <input type="text" className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="Nama Pemilik Rekening" value={settings.bank_account_name || ''} onChange={(e) => setSettings({...settings, bank_account_name: e.target.value})} />
+                <label className="block text-xs font-bold text-theme-muted uppercase mb-2">Atas Nama</label>
+                <input type="text" className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="Nama Pemilik Rekening" value={settings.bank_account_name || ''} onChange={(e) => setSettings({...settings, bank_account_name: e.target.value})} />
               </div>
             </div>
             {settings.bank_account_number && (
@@ -466,28 +466,28 @@ const SettingsPage = () => {
                 <p className="text-[10px] uppercase font-bold text-primary mb-1">Preview Tampilan di Kasir</p>
                 <p className="text-sm font-black">{settings.bank_name || '-'}</p>
                 <p className="text-lg font-bold tracking-wider font-mono">{settings.bank_account_number}</p>
-                <p className="text-xs text-gray-500">a.n {settings.bank_account_name || '-'}</p>
+                <p className="text-xs text-theme-secondary">a.n {settings.bank_account_name || '-'}</p>
               </div>
             )}
           </div>
 
           {/* QRIS Image */}
-          <div className="p-6 bg-white/5 border border-white/10 rounded-2xl space-y-5">
+          <div className="p-6 bg-theme-surface-soft border border-theme-border-strong rounded-2xl space-y-5">
             <div className="flex items-center gap-2 mb-2">
               <QrCode size={18} className="text-accent" />
               <h3 className="font-bold">Gambar QRIS Toko</h3>
             </div>
-            <p className="text-xs text-gray-500">Upload gambar QR Code QRIS toko Anda. Gambar ini akan ditampilkan di halaman kasir saat pelanggan memilih pembayaran QRIS.</p>
+            <p className="text-xs text-theme-secondary">Upload gambar QR Code QRIS toko Anda. Gambar ini akan ditampilkan di halaman kasir saat pelanggan memilih pembayaran QRIS.</p>
             
             <div className="flex flex-col md:flex-row gap-6 items-start">
               {/* Preview */}
-              <div className="w-48 h-48 bg-white rounded-2xl border-2 border-dashed border-white/20 flex items-center justify-center overflow-hidden shrink-0">
+              <div className="w-48 h-48 bg-white rounded-2xl border-2 border-dashed border-theme-border-strong flex items-center justify-center overflow-hidden shrink-0">
                 {settings.qris_image_url ? (
                   <img src={settings.qris_image_url} alt="QRIS Toko" className="w-full h-full object-contain p-2" />
                 ) : (
                   <div className="text-center p-4">
                     <Image size={40} className="text-gray-300 mx-auto mb-2" />
-                    <p className="text-[10px] text-gray-400 font-bold">Belum ada QRIS</p>
+                    <p className="text-[10px] text-theme-muted font-bold">Belum ada QRIS</p>
                   </div>
                 )}
               </div>
@@ -503,7 +503,7 @@ const SettingsPage = () => {
                   )}
                   <div>
                     <p className="font-bold text-sm">{uploadingQris ? 'Mengupload...' : 'Upload Gambar QRIS'}</p>
-                    <p className="text-[10px] text-gray-500">Format: JPG, PNG • Maks 5MB</p>
+                    <p className="text-[10px] text-theme-secondary">Format: JPG, PNG • Maks 5MB</p>
                   </div>
                 </label>
                 
@@ -535,7 +535,7 @@ const SettingsPage = () => {
         <form onSubmit={handleSubmit} className="space-y-8">
         <section className="glass-card p-8 space-y-6">
           <div className="flex items-center gap-3 mb-2"><Printer className="text-blue-400" size={24} /><h2 className="text-xl font-bold">Kelola Printer & Struk</h2></div>
-          <p className="text-sm text-gray-500 -mt-4">Atur tampilan struk dan pengaturan cetak</p>
+          <p className="text-sm text-theme-secondary -mt-4">Atur tampilan struk dan pengaturan cetak</p>
 
           {/* Status Printer */}
           <div className={`p-5 rounded-2xl border flex items-center justify-between ${printerStatus.connected ? 'bg-green-500/5 border-green-500/20' : 'bg-red-500/5 border-red-500/20'}`}>
@@ -585,7 +585,7 @@ const SettingsPage = () => {
                     setConnectingPrinter(true);
                     try { await printerService.connectUsb(); } catch(e) { alert(e.message); }
                     finally { setConnectingPrinter(false); }
-                  }} className="px-4 py-2.5 bg-white/10 border border-white/20 rounded-xl text-xs font-bold hover:bg-white/20 transition-all flex items-center gap-2 disabled:opacity-50">
+                  }} className="px-4 py-2.5 bg-theme-surface-strong border border-theme-border-strong rounded-xl text-xs font-bold hover:bg-theme-surface-stronger transition-all flex items-center gap-2 disabled:opacity-50">
                     <Usb size={14} /> USB
                   </button>
                 )}
@@ -594,36 +594,36 @@ const SettingsPage = () => {
           </div>
 
           {/* Ukuran Kertas */}
-          <div className="p-5 bg-white/5 border border-white/10 rounded-2xl">
-            <p className="text-xs font-bold text-gray-400 uppercase mb-3">Ukuran Kertas</p>
+          <div className="p-5 bg-theme-surface-soft border border-theme-border-strong rounded-2xl">
+            <p className="text-xs font-bold text-theme-muted uppercase mb-3">Ukuran Kertas</p>
             <div className="grid grid-cols-2 gap-3">
-              <button type="button" onClick={() => setSettings({...settings, receipt_paper_size: '58mm'})} className={`py-3 rounded-xl text-sm font-bold transition-all border ${settings.receipt_paper_size === '58mm' ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>58mm</button>
-              <button type="button" onClick={() => setSettings({...settings, receipt_paper_size: '80mm'})} className={`py-3 rounded-xl text-sm font-bold transition-all border ${settings.receipt_paper_size === '80mm' ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>80mm</button>
+              <button type="button" onClick={() => setSettings({...settings, receipt_paper_size: '58mm'})} className={`py-3 rounded-xl text-sm font-bold transition-all border ${settings.receipt_paper_size === '58mm' ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-theme-surface-soft text-theme-muted border-theme-border-strong hover:bg-theme-surface-strong'}`}>58mm</button>
+              <button type="button" onClick={() => setSettings({...settings, receipt_paper_size: '80mm'})} className={`py-3 rounded-xl text-sm font-bold transition-all border ${settings.receipt_paper_size === '80mm' ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-theme-surface-soft text-theme-muted border-theme-border-strong hover:bg-theme-surface-strong'}`}>80mm</button>
             </div>
           </div>
 
           {/* Toggle Options */}
           <div className="space-y-1">
             {/* Auto Print */}
-            <div className="flex items-center justify-between p-5 bg-white/5 border border-white/10 rounded-2xl">
-              <div><p className="font-bold text-sm">Auto Print</p><p className="text-xs text-gray-500">Cetak struk otomatis setelah checkout</p></div>
+            <div className="flex items-center justify-between p-5 bg-theme-surface-soft border border-theme-border-strong rounded-2xl">
+              <div><p className="font-bold text-sm">Auto Print</p><p className="text-xs text-theme-secondary">Cetak struk otomatis setelah checkout</p></div>
               <button type="button" onClick={() => setSettings({...settings, auto_print: settings.auto_print ? 0 : 1})} className="transition-all">
-                {settings.auto_print ? <ToggleRight size={36} className="text-primary" /> : <ToggleLeft size={36} className="text-gray-500" />}
+                {settings.auto_print ? <ToggleRight size={36} className="text-primary" /> : <ToggleLeft size={36} className="text-theme-secondary" />}
               </button>
             </div>
           </div>
 
           {/* Logo Struk */}
-          <div className="p-5 bg-white/5 border border-white/10 rounded-2xl space-y-4">
+          <div className="p-5 bg-theme-surface-soft border border-theme-border-strong rounded-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <div><p className="font-bold text-sm">Logo Struk</p><p className="text-xs text-gray-500">Tampilkan logo toko di bagian atas struk</p></div>
+              <div><p className="font-bold text-sm">Logo Struk</p><p className="text-xs text-theme-secondary">Tampilkan logo toko di bagian atas struk</p></div>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 items-start">
-              <div className="w-32 h-32 bg-white rounded-2xl border-2 border-dashed border-white/20 flex items-center justify-center overflow-hidden shrink-0">
+              <div className="w-32 h-32 bg-white rounded-2xl border-2 border-dashed border-theme-border-strong flex items-center justify-center overflow-hidden shrink-0">
                 {settings.logo_url ? (
                   <img src={settings.logo_url} alt="Logo Struk" className="w-full h-full object-contain p-2" />
                 ) : (
-                  <div className="text-center"><Camera size={32} className="text-gray-300 mx-auto mb-1" /><p className="text-[9px] text-gray-400 font-bold">Belum ada</p></div>
+                  <div className="text-center"><Camera size={32} className="text-gray-300 mx-auto mb-1" /><p className="text-[9px] text-theme-muted font-bold">Belum ada</p></div>
                 )}
               </div>
               <div className="flex-1 space-y-3">
@@ -641,24 +641,24 @@ const SettingsPage = () => {
 
           {/* Header & Footer Struk */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-5 bg-white/5 border border-white/10 rounded-2xl space-y-3">
+            <div className="p-5 bg-theme-surface-soft border border-theme-border-strong rounded-2xl space-y-3">
               <p className="font-bold text-sm">Header Struk</p>
-              <p className="text-xs text-gray-500">Info yang tampil di bagian atas struk (otomatis dari Profil Bisnis: nama, alamat, telepon)</p>
-              <div className="p-4 bg-white/5 rounded-xl font-mono text-xs space-y-1">
+              <p className="text-xs text-theme-secondary">Info yang tampil di bagian atas struk (otomatis dari Profil Bisnis: nama, alamat, telepon)</p>
+              <div className="p-4 bg-theme-surface-soft rounded-xl font-mono text-xs space-y-1">
                 <p className="font-bold text-center uppercase">{settings.name || 'Nama Toko'}</p>
-                <p className="text-center text-gray-500">{settings.address || 'Alamat toko'}</p>
-                <p className="text-center text-gray-500">{settings.phone || 'No. Telepon'}</p>
+                <p className="text-center text-theme-secondary">{settings.address || 'Alamat toko'}</p>
+                <p className="text-center text-theme-secondary">{settings.phone || 'No. Telepon'}</p>
               </div>
             </div>
-            <div className="p-5 bg-white/5 border border-white/10 rounded-2xl space-y-3">
+            <div className="p-5 bg-theme-surface-soft border border-theme-border-strong rounded-2xl space-y-3">
               <p className="font-bold text-sm">Footer Struk</p>
-              <p className="text-xs text-gray-500">Pesan yang muncul di bawah struk</p>
-              <textarea className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-primary h-24 resize-none" placeholder="Terima Kasih Atas Kunjungan Anda" value={settings.receipt_footer || ''} onChange={(e) => setSettings({...settings, receipt_footer: e.target.value})} />
+              <p className="text-xs text-theme-secondary">Pesan yang muncul di bawah struk</p>
+              <textarea className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-primary h-24 resize-none" placeholder="Terima Kasih Atas Kunjungan Anda" value={settings.receipt_footer || ''} onChange={(e) => setSettings({...settings, receipt_footer: e.target.value})} />
             </div>
           </div>
 
           {/* Preview Struk Button */}
-          <button type="button" onClick={() => setShowReceiptPreview(true)} className="w-full flex items-center justify-center gap-2 py-4 bg-white/5 border border-white/10 rounded-2xl font-bold text-sm hover:bg-white/10 transition-all">
+          <button type="button" onClick={() => setShowReceiptPreview(true)} className="w-full flex items-center justify-center gap-2 py-4 bg-theme-surface-soft border border-theme-border-strong rounded-2xl font-bold text-sm hover:bg-theme-surface-strong transition-all">
             <Eye size={18} /> Preview Struk
           </button>
         </section>
@@ -676,12 +676,12 @@ const SettingsPage = () => {
           </div>
           <div className="grid grid-cols-1 gap-4">
             {users.map(user => (
-              <div key={user.id} className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
+              <div key={user.id} className="flex items-center justify-between p-4 bg-theme-surface-soft rounded-2xl border border-theme-border-soft">
                 <div className="flex items-center gap-4">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${user.role === 'owner' ? 'bg-primary/20 text-primary' : 'bg-secondary/20 text-secondary'}`}>{user.role === 'owner' ? <Shield size={20} /> : <User size={20} />}</div>
-                  <div><p className="font-bold">{user.name}</p><p className="text-xs text-gray-500">{user.email} • <span className="capitalize">{user.role}</span></p></div>
+                  <div><p className="font-bold">{user.name}</p><p className="text-xs text-theme-secondary">{user.email} • <span className="capitalize">{user.role}</span></p></div>
                 </div>
-                {user.role !== 'owner' && <button type="button" onClick={() => handleDeleteUser(user.id)} className="p-2 text-gray-500 hover:text-red-500 transition-all"><Trash2 size={18} /></button>}
+                {user.role !== 'owner' && <button type="button" onClick={() => handleDeleteUser(user.id)} className="p-2 text-theme-secondary hover:text-red-500 transition-all"><Trash2 size={18} /></button>}
               </div>
             ))}
           </div>
@@ -695,37 +695,37 @@ const SettingsPage = () => {
             <div className="flex items-center gap-3"><UserCircle className="text-blue-400" size={24} /><h2 className="text-xl font-bold">Kelola Pelanggan</h2></div>
             <button type="button" onClick={() => { setEditingCustomer(null); setNewCustomer({ name: '', phone: '', email: '', address: '', city: '', birth_date: '', gender: '', customer_type: 'Regular', notes: '', is_active: true }); setShowAddCustomer(true); }} className="flex items-center gap-2 text-sm font-bold text-primary hover:bg-primary/10 px-4 py-2 rounded-xl transition-all"><Plus size={18} /> Tambah Pelanggan</button>
           </div>
-          <p className="text-sm text-gray-500 -mt-4">Pusat data pelanggan dan keanggotaan (membership)</p>
+          <p className="text-sm text-theme-secondary -mt-4">Pusat data pelanggan dan keanggotaan (membership)</p>
 
           {customers.length === 0 ? (
-            <div className="text-center py-10 bg-white/5 rounded-2xl border border-dashed border-white/10">
-              <UserCircle size={48} className="mx-auto text-gray-500 mb-3 opacity-30" />
-              <p className="text-gray-400 font-bold">Belum ada pelanggan terdaftar</p>
+            <div className="text-center py-10 bg-theme-surface-soft rounded-2xl border border-dashed border-theme-border-strong">
+              <UserCircle size={48} className="mx-auto text-theme-secondary mb-3 opacity-30" />
+              <p className="text-theme-muted font-bold">Belum ada pelanggan terdaftar</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4">
               {customers.map((c, i) => (
-                <div key={i} className="flex flex-col md:flex-row md:items-center justify-between p-4 bg-white/5 border border-white/10 rounded-2xl hover:border-blue-500/30 transition-all gap-4">
+                <div key={i} className="flex flex-col md:flex-row md:items-center justify-between p-4 bg-theme-surface-soft border border-theme-border-strong rounded-2xl hover:border-blue-500/30 transition-all gap-4">
                   <div className="flex items-start gap-4">
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${c.customer_type === 'VIP' ? 'bg-amber-500/10 text-amber-500' : 'bg-blue-500/10 text-blue-400'}`}>
                       {c.customer_type === 'VIP' ? <Crown size={20} /> : <User size={20} />}
                     </div>
                     <div>
                       <h4 className="font-bold">{c.name}</h4>
-                      <p className="text-sm text-gray-500 mt-0.5">{c.phone || '-'}</p>
+                      <p className="text-sm text-theme-secondary mt-0.5">{c.phone || '-'}</p>
                       <div className="flex gap-2 mt-2">
-                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${c.customer_type === 'VIP' ? 'bg-amber-500/10 text-amber-500' : 'bg-white/10 text-gray-300'}`}>{c.customer_type}</span>
-                        {c.city && <span className="px-2 py-0.5 rounded-md bg-white/10 text-gray-300 text-[10px] font-bold flex items-center gap-1"><MapPin size={10} />{c.city}</span>}
+                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${c.customer_type === 'VIP' ? 'bg-amber-500/10 text-amber-500' : 'bg-theme-surface-strong text-gray-300'}`}>{c.customer_type}</span>
+                        {c.city && <span className="px-2 py-0.5 rounded-md bg-theme-surface-strong text-gray-300 text-[10px] font-bold flex items-center gap-1"><MapPin size={10} />{c.city}</span>}
                       </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
                     <button onClick={() => toggleCustomerActive(c.id, c.is_active)} className="flex items-center gap-2">
-                      {c.is_active ? <ToggleRight size={32} className="text-green-500" /> : <ToggleLeft size={32} className="text-gray-500" />}
-                      <span className={`text-xs font-bold ${c.is_active ? 'text-green-500' : 'text-gray-500'}`}>{c.is_active ? 'Aktif' : 'Nonaktif'}</span>
+                      {c.is_active ? <ToggleRight size={32} className="text-green-500" /> : <ToggleLeft size={32} className="text-theme-secondary" />}
+                      <span className={`text-xs font-bold ${c.is_active ? 'text-green-500' : 'text-theme-secondary'}`}>{c.is_active ? 'Aktif' : 'Nonaktif'}</span>
                     </button>
-                    <button onClick={() => { setEditingCustomer(c); setNewCustomer(c); setShowAddCustomer(true); }} className="p-2 bg-white/5 text-blue-400 hover:bg-blue-500/20 rounded-xl transition-all"><Edit2 size={16} /></button>
-                    <button onClick={() => handleDeleteCustomer(c.id)} className="p-2 bg-white/5 text-red-400 hover:bg-red-500/20 rounded-xl transition-all"><Trash2 size={16} /></button>
+                    <button onClick={() => { setEditingCustomer(c); setNewCustomer(c); setShowAddCustomer(true); }} className="p-2 bg-theme-surface-soft text-blue-400 hover:bg-blue-500/20 rounded-xl transition-all"><Edit2 size={16} /></button>
+                    <button onClick={() => handleDeleteCustomer(c.id)} className="p-2 bg-theme-surface-soft text-red-400 hover:bg-red-500/20 rounded-xl transition-all"><Trash2 size={16} /></button>
                   </div>
                 </div>
               ))}
@@ -741,19 +741,19 @@ const SettingsPage = () => {
             <div className="flex items-center gap-3"><Tag className="text-purple-400" size={24} /><h2 className="text-xl font-bold">Kelola Diskon</h2></div>
             <button type="button" onClick={() => { setEditingDiscount(null); setNewDiscount({ name: '', type: 'percentage', value: '', is_active: true }); setShowAddDiscount(true); }} className="flex items-center gap-2 text-sm font-bold text-primary hover:bg-primary/10 px-4 py-2 rounded-xl transition-all"><Plus size={18} /> Tambah Diskon</button>
           </div>
-          <p className="text-sm text-gray-500 -mt-4">Buat diskon yang bisa digunakan kasir saat checkout</p>
+          <p className="text-sm text-theme-secondary -mt-4">Buat diskon yang bisa digunakan kasir saat checkout</p>
 
           {discounts.length === 0 ? (
             <div className="py-16 text-center">
-              <Percent size={48} className="text-gray-500/30 mx-auto mb-4" />
-              <p className="text-gray-500 font-bold">Belum ada diskon</p>
-              <p className="text-xs text-gray-500/70">Tambahkan diskon untuk mulai menggunakan</p>
+              <Percent size={48} className="text-theme-secondary/30 mx-auto mb-4" />
+              <p className="text-theme-secondary font-bold">Belum ada diskon</p>
+              <p className="text-xs text-theme-secondary/70">Tambahkan diskon untuk mulai menggunakan</p>
             </div>
           ) : (
             <div className="space-y-3">
               {discounts.map(disc => (
                 <div key={disc.id} className={`p-5 rounded-2xl border flex items-center justify-between transition-all ${
-                  disc.is_active ? 'bg-white/5 border-white/10' : 'bg-white/[0.02] border-white/5 opacity-60'
+                  disc.is_active ? 'bg-theme-surface-soft border-theme-border-strong' : 'bg-white/[0.02] border-theme-border-soft opacity-60'
                 }`}>
                   <div className="flex items-center gap-4">
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-black text-lg ${
@@ -763,18 +763,18 @@ const SettingsPage = () => {
                     </div>
                     <div>
                       <p className="font-bold">{disc.name}</p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-theme-secondary">
                         {disc.type === 'percentage' ? `${disc.value}%` : `Rp ${Number(disc.value).toLocaleString()}`}
-                        {disc.is_active ? <span className="ml-2 text-green-400">• Aktif</span> : <span className="ml-2 text-gray-500">• Nonaktif</span>}
+                        {disc.is_active ? <span className="ml-2 text-green-400">• Aktif</span> : <span className="ml-2 text-theme-secondary">• Nonaktif</span>}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <button type="button" onClick={() => handleToggleDiscount(disc)} className="transition-all">
-                      {disc.is_active ? <ToggleRight size={32} className="text-primary" /> : <ToggleLeft size={32} className="text-gray-500" />}
+                      {disc.is_active ? <ToggleRight size={32} className="text-primary" /> : <ToggleLeft size={32} className="text-theme-secondary" />}
                     </button>
-                    <button type="button" onClick={() => { setEditingDiscount(disc); setNewDiscount({ name: disc.name, type: disc.type, value: disc.value.toString(), is_active: disc.is_active }); setShowAddDiscount(true); }} className="p-2 text-gray-500 hover:text-white transition-all"><Edit2 size={16} /></button>
-                    <button type="button" onClick={() => handleDeleteDiscount(disc.id)} className="p-2 text-gray-500 hover:text-red-500 transition-all"><Trash2 size={16} /></button>
+                    <button type="button" onClick={() => { setEditingDiscount(disc); setNewDiscount({ name: disc.name, type: disc.type, value: disc.value.toString(), is_active: disc.is_active }); setShowAddDiscount(true); }} className="p-2 text-theme-secondary hover:text-white transition-all"><Edit2 size={16} /></button>
+                    <button type="button" onClick={() => handleDeleteDiscount(disc.id)} className="p-2 text-theme-secondary hover:text-red-500 transition-all"><Trash2 size={16} /></button>
                   </div>
                 </div>
               ))}
@@ -789,16 +789,16 @@ const SettingsPage = () => {
             <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3"><Crown className="text-primary" size={24} /><h2 className="text-xl font-bold">Aktivasi Layanan Premium</h2></div>
                 <div className="bg-primary/10 px-4 py-2 rounded-xl border border-primary/20">
-                    <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Status Akun</p>
+                    <p className="text-[10px] text-theme-secondary uppercase font-bold tracking-widest">Status Akun</p>
                     <p className="text-sm font-bold text-primary">{settings.subscription_status === 'active' ? 'PREMIUM ACTIVE' : 'TRIAL / EXPIRED'}</p>
                 </div>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-1 p-6 bg-white/5 border border-white/10 rounded-3xl flex flex-col justify-center">
+                <div className="lg:col-span-1 p-6 bg-theme-surface-soft border border-theme-border-strong rounded-3xl flex flex-col justify-center">
                     <div className="flex items-center gap-2 mb-4 text-primary"><Key size={18} /><h3 className="font-bold">Aktivasi Lisensi</h3></div>
-                    <p className="text-xs text-gray-500 mb-4">Masukkan kode lisensi untuk memperpanjang masa aktif.</p>
+                    <p className="text-xs text-theme-secondary mb-4">Masukkan kode lisensi untuk memperpanjang masa aktif.</p>
                     <form onSubmit={handleActivateKey} className="space-y-3">
-                        <input type="text" className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:border-primary outline-none" placeholder="KAS-XXXX-XXXX" value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} />
+                        <input type="text" className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 text-sm focus:border-primary outline-none" placeholder="KAS-XXXX-XXXX" value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} />
                         <button disabled={activating} className="w-full bg-primary text-white py-3 rounded-xl text-xs font-bold hover:bg-primary/90 transition-all disabled:opacity-50">{activating ? 'Memproses...' : 'Aktivasi Sekarang'}</button>
                     </form>
                 </div>
@@ -823,26 +823,26 @@ const SettingsPage = () => {
             </div>
             <form onSubmit={handleAddDiscount} className="space-y-5">
               <div>
-                <label className="text-xs font-bold text-gray-400 uppercase">Nama Diskon</label>
+                <label className="text-xs font-bold text-theme-muted uppercase">Nama Diskon</label>
                 <input required type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 focus:ring-2 focus:ring-primary/20 outline-none" placeholder="Contoh: Diskon Akhir Tahun" value={newDiscount.name} onChange={(e) => setNewDiscount({...newDiscount, name: e.target.value})} />
               </div>
               <div>
-                <label className="text-xs font-bold text-gray-400 uppercase">Tipe Diskon</label>
+                <label className="text-xs font-bold text-theme-muted uppercase">Tipe Diskon</label>
                 <div className="grid grid-cols-2 gap-3 mt-2">
                   <button type="button" onClick={() => setNewDiscount({...newDiscount, type: 'percentage'})} className={`py-3 rounded-xl text-sm font-bold transition-all border ${newDiscount.type === 'percentage' ? 'bg-primary text-white border-primary' : 'bg-gray-100 text-gray-600 border-gray-200'}`}>Persentase (%)</button>
                   <button type="button" onClick={() => setNewDiscount({...newDiscount, type: 'nominal'})} className={`py-3 rounded-xl text-sm font-bold transition-all border ${newDiscount.type === 'nominal' ? 'bg-primary text-white border-primary' : 'bg-gray-100 text-gray-600 border-gray-200'}`}>Nominal (Rp)</button>
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-gray-400 uppercase">Nilai Diskon</label>
+                <label className="text-xs font-bold text-theme-muted uppercase">Nilai Diskon</label>
                 <input required type="number" step="any" min="0" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 focus:ring-2 focus:ring-primary/20 outline-none" placeholder={newDiscount.type === 'percentage' ? 'Contoh: 10' : 'Contoh: 5000'} value={newDiscount.value} onChange={(e) => setNewDiscount({...newDiscount, value: e.target.value})} />
               </div>
               <div>
-                <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Aktifkan Diskon</label>
+                <label className="text-xs font-bold text-theme-muted uppercase mb-2 block">Aktifkan Diskon</label>
                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
-                  <div><p className="font-bold text-sm text-gray-800">Diskon Aktif</p><p className="text-xs text-gray-500">Diskon hanya dapat dipilih saat status aktif</p></div>
+                  <div><p className="font-bold text-sm text-gray-800">Diskon Aktif</p><p className="text-xs text-theme-secondary">Diskon hanya dapat dipilih saat status aktif</p></div>
                   <button type="button" onClick={() => setNewDiscount({...newDiscount, is_active: !newDiscount.is_active})}>
-                    {newDiscount.is_active ? <ToggleRight size={36} className="text-primary" /> : <ToggleLeft size={36} className="text-gray-400" />}
+                    {newDiscount.is_active ? <ToggleRight size={36} className="text-primary" /> : <ToggleLeft size={36} className="text-theme-muted" />}
                   </button>
                 </div>
               </div>
@@ -858,9 +858,9 @@ const SettingsPage = () => {
             <div className="bg-white text-gray-900 w-full max-w-md p-8 rounded-3xl shadow-2xl animate-in zoom-in">
                 <div className="flex justify-between items-center mb-6"><h3 className="text-xl font-bold">{editingOutlet ? 'Edit Cabang' : 'Tambah Cabang Baru'}</h3><button onClick={() => setShowAddOutlet(false)}><X size={24} /></button></div>
                 <form onSubmit={handleAddOutlet} className="space-y-4">
-                    <div><label className="text-xs font-bold text-gray-400 uppercase">Nama Cabang</label><input required type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 focus:ring-2 focus:ring-primary/20 outline-none" value={newOutlet.name} onChange={(e) => setNewOutlet({...newOutlet, name: e.target.value})} /></div>
-                    <div><label className="text-xs font-bold text-gray-400 uppercase">Alamat Cabang</label><textarea required className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 h-20 focus:ring-2 focus:ring-primary/20 outline-none" value={newOutlet.address} onChange={(e) => setNewOutlet({...newOutlet, address: e.target.value})} /></div>
-                    <div><label className="text-xs font-bold text-gray-400 uppercase">No. Telepon Cabang</label><input type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 focus:ring-2 focus:ring-primary/20 outline-none" value={newOutlet.phone} onChange={(e) => setNewOutlet({...newOutlet, phone: e.target.value})} /></div>
+                    <div><label className="text-xs font-bold text-theme-muted uppercase">Nama Cabang</label><input required type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 focus:ring-2 focus:ring-primary/20 outline-none" value={newOutlet.name} onChange={(e) => setNewOutlet({...newOutlet, name: e.target.value})} /></div>
+                    <div><label className="text-xs font-bold text-theme-muted uppercase">Alamat Cabang</label><textarea required className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 h-20 focus:ring-2 focus:ring-primary/20 outline-none" value={newOutlet.address} onChange={(e) => setNewOutlet({...newOutlet, address: e.target.value})} /></div>
+                    <div><label className="text-xs font-bold text-theme-muted uppercase">No. Telepon Cabang</label><input type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 focus:ring-2 focus:ring-primary/20 outline-none" value={newOutlet.phone} onChange={(e) => setNewOutlet({...newOutlet, phone: e.target.value})} /></div>
                     <button className="w-full bg-primary hover:bg-primary/90 text-white py-5 rounded-2xl font-bold mt-4 shadow-xl shadow-primary/20 transition-all active:scale-[0.98]">
                         {editingOutlet ? 'Simpan Perubahan Cabang' : 'Daftarkan Cabang Baru'}
                     </button>
@@ -881,15 +881,15 @@ const SettingsPage = () => {
               <div className="space-y-4">
                 <h4 className="text-sm font-bold border-b pb-2">Informasi Dasar</h4>
                 <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase">Nama Lengkap *</label>
+                  <label className="text-xs font-bold text-theme-muted uppercase">Nama Lengkap *</label>
                   <input required type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" placeholder="Masukkan nama lengkap" value={newCustomer.name} onChange={(e) => setNewCustomer({...newCustomer, name: e.target.value})} />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase">Nomor Telepon *</label>
+                  <label className="text-xs font-bold text-theme-muted uppercase">Nomor Telepon *</label>
                   <input required type="tel" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" placeholder="Masukkan nomor telepon" value={newCustomer.phone} onChange={(e) => setNewCustomer({...newCustomer, phone: e.target.value})} />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase">Email</label>
+                  <label className="text-xs font-bold text-theme-muted uppercase">Email</label>
                   <input type="email" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" placeholder="Masukkan email (opsional)" value={newCustomer.email} onChange={(e) => setNewCustomer({...newCustomer, email: e.target.value})} />
                 </div>
               </div>
@@ -897,28 +897,28 @@ const SettingsPage = () => {
               <div className="space-y-4 pt-2">
                 <h4 className="text-sm font-bold border-b pb-2">Detail Pelanggan</h4>
                 <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase">Alamat</label>
+                  <label className="text-xs font-bold text-theme-muted uppercase">Alamat</label>
                   <input type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" placeholder="Masukkan alamat (opsional)" value={newCustomer.address} onChange={(e) => setNewCustomer({...newCustomer, address: e.target.value})} />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-gray-400 uppercase">Kota</label>
+                    <label className="text-xs font-bold text-theme-muted uppercase">Kota</label>
                     <input type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" placeholder="Kota" value={newCustomer.city} onChange={(e) => setNewCustomer({...newCustomer, city: e.target.value})} />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-gray-400 uppercase">Tanggal Lahir</label>
+                    <label className="text-xs font-bold text-theme-muted uppercase">Tanggal Lahir</label>
                     <input type="date" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" value={newCustomer.birth_date} onChange={(e) => setNewCustomer({...newCustomer, birth_date: e.target.value})} />
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase">Jenis Kelamin</label>
+                  <label className="text-xs font-bold text-theme-muted uppercase">Jenis Kelamin</label>
                   <div className="flex gap-4 mt-2">
                     <label className="flex items-center gap-2 text-sm"><input type="radio" name="gender" value="Laki-laki" checked={newCustomer.gender === 'Laki-laki'} onChange={(e) => setNewCustomer({...newCustomer, gender: e.target.value})} /> Laki-laki</label>
                     <label className="flex items-center gap-2 text-sm"><input type="radio" name="gender" value="Perempuan" checked={newCustomer.gender === 'Perempuan'} onChange={(e) => setNewCustomer({...newCustomer, gender: e.target.value})} /> Perempuan</label>
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase">Tipe Pelanggan</label>
+                  <label className="text-xs font-bold text-theme-muted uppercase">Tipe Pelanggan</label>
                   <select className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 outline-none" value={newCustomer.customer_type} onChange={(e) => setNewCustomer({...newCustomer, customer_type: e.target.value})}>
                     <option value="Regular">Regular</option>
                     <option value="VIP">VIP</option>
@@ -926,7 +926,7 @@ const SettingsPage = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase">Catatan</label>
+                  <label className="text-xs font-bold text-theme-muted uppercase">Catatan</label>
                   <textarea className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 min-h-[80px]" placeholder="Catatan tambahan (opsional)" value={newCustomer.notes} onChange={(e) => setNewCustomer({...newCustomer, notes: e.target.value})}></textarea>
                 </div>
               </div>
@@ -952,10 +952,10 @@ const SettingsPage = () => {
           <div className="bg-white text-gray-900 w-full max-w-md p-8 rounded-3xl shadow-2xl animate-in zoom-in">
             <div className="flex justify-between items-center mb-6"><h3 className="text-xl font-bold">Tambah Karyawan</h3><button onClick={() => setShowAddUser(false)}><X size={24} /></button></div>
             <form onSubmit={handleAddUser} className="space-y-4">
-              <div><label className="text-xs font-bold text-gray-400 uppercase">Nama Lengkap</label><input required type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" value={newUser.name} onChange={(e) => setNewUser({...newUser, name: e.target.value})} /></div>
-              <div><label className="text-xs font-bold text-gray-400 uppercase">Email / Username</label><input required type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" value={newUser.email} onChange={(e) => setNewUser({...newUser, email: e.target.value})} /></div>
-              <div><label className="text-xs font-bold text-gray-400 uppercase">Password</label><input required type="password" title="Minimal 6 karakter" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" value={newUser.password} onChange={(e) => setNewUser({...newUser, password: e.target.value})} /></div>
-              <div><label className="text-xs font-bold text-gray-400 uppercase">Role</label><select className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" value={newUser.role} onChange={(e) => setNewUser({...newUser, role: e.target.value})}><option value="cashier">Kasir / Staf</option><option value="owner">Manajer Cabang</option></select></div>
+              <div><label className="text-xs font-bold text-theme-muted uppercase">Nama Lengkap</label><input required type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" value={newUser.name} onChange={(e) => setNewUser({...newUser, name: e.target.value})} /></div>
+              <div><label className="text-xs font-bold text-theme-muted uppercase">Email / Username</label><input required type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" value={newUser.email} onChange={(e) => setNewUser({...newUser, email: e.target.value})} /></div>
+              <div><label className="text-xs font-bold text-theme-muted uppercase">Password</label><input required type="password" title="Minimal 6 karakter" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" value={newUser.password} onChange={(e) => setNewUser({...newUser, password: e.target.value})} /></div>
+              <div><label className="text-xs font-bold text-theme-muted uppercase">Role</label><select className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" value={newUser.role} onChange={(e) => setNewUser({...newUser, role: e.target.value})}><option value="cashier">Kasir / Staf</option><option value="owner">Manajer Cabang</option></select></div>
               <button className="w-full bg-primary text-white py-4 rounded-2xl font-bold mt-4">Daftarkan Karyawan</button>
             </form>
           </div>
@@ -972,8 +972,8 @@ const SettingsPage = () => {
             <div className="px-6 py-5 font-mono text-xs leading-relaxed" style={{maxHeight: '70vh', overflowY: 'auto'}}>
               {settings.logo_url && <div className="text-center mb-3"><img src={settings.logo_url} alt="Logo" className="h-12 mx-auto object-contain grayscale" /></div>}
               <p className="text-center font-bold text-sm uppercase">{settings.name || 'NAMA TOKO'}</p>
-              <p className="text-center text-[10px] text-gray-500">{settings.address || 'Alamat toko'}</p>
-              <p className="text-center text-[10px] text-gray-500">{settings.phone || ''}</p>
+              <p className="text-center text-[10px] text-theme-secondary">{settings.address || 'Alamat toko'}</p>
+              <p className="text-center text-[10px] text-theme-secondary">{settings.phone || ''}</p>
               <div className="border-t border-dashed border-gray-300 my-3"></div>
               <div className="flex justify-between text-[10px]"><span>ID:</span><span>#PREVIEW001</span></div>
               <div className="flex justify-between text-[10px]"><span>Waktu:</span><span>{new Date().toLocaleString('id-ID', {hour:'2-digit',minute:'2-digit'})}</span></div>
@@ -992,7 +992,7 @@ const SettingsPage = () => {
               <div className="flex justify-between text-[10px]"><span>Kembali</span><span>42.000</span></div>
               <div className="border-t border-dashed border-gray-300 my-3"></div>
               <p className="text-center text-[10px] font-bold whitespace-pre-wrap">{settings.receipt_footer || 'Terima Kasih'}</p>
-              <p className="text-center text-[8px] text-gray-400 mt-1">Powered by SaaS POS</p>
+              <p className="text-center text-[8px] text-theme-muted mt-1">Powered by SaaS POS</p>
             </div>
           </div>
         </div>
@@ -1004,17 +1004,17 @@ const SettingsPage = () => {
 };
 
 const PlanCard = ({ name, price, features, active, onUpgrade, duration }) => (
-    <div className={`p-6 rounded-3xl border ${active ? 'bg-primary/20 border-primary' : 'bg-white/5 border-white/5'} transition-all flex flex-col`}>
+    <div className={`p-6 rounded-3xl border ${active ? 'bg-primary/20 border-primary' : 'bg-theme-surface-soft border-theme-border-soft'} transition-all flex flex-col`}>
         <div className="mb-4">
             <h3 className="text-lg font-bold">{name}</h3>
             <p className="text-2xl font-black text-primary">
                 {price}
-                {duration && <span className="text-xs text-gray-500 font-normal">/{duration}</span>}
+                {duration && <span className="text-xs text-theme-secondary font-normal">/{duration}</span>}
             </p>
         </div>
         <ul className="space-y-2 mb-6 flex-1">
             {features.map((f, i) => (
-                <li key={i} className="text-xs text-gray-400 flex items-center gap-2">
+                <li key={i} className="text-xs text-theme-muted flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
                     {f}
                 </li>

@@ -130,7 +130,7 @@ const MainLayout = ({ user, currentView, setView, children }) => {
         <div className="flex flex-col h-full p-8">
           {/* Logo & Offline Status Badge */}
           <div className="flex items-center gap-3 mb-12">
-            <div className="w-12 h-12 rounded-2xl overflow-hidden shadow-lg shadow-primary/20 border border-white/10 bg-white/5 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl overflow-hidden shadow-lg shadow-primary/20 border border-theme-border-strong bg-theme-surface-soft flex items-center justify-center">
               <img src={logoImg} alt="Alam Subur Logo" className="w-full h-full object-cover" />
             </div>
             <div>
@@ -138,13 +138,13 @@ const MainLayout = ({ user, currentView, setView, children }) => {
                 <h2 className="font-bold text-lg leading-tight">Alam Subur</h2>
                 <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-green-500 shadow-md shadow-green-500/50' : 'bg-yellow-500 shadow-md shadow-yellow-500/50 animate-pulse'}`}></span>
               </div>
-              <p className="text-[10px] text-gray-500">
+              <p className="text-[10px] text-theme-secondary">
                 {isOnline ? 'SaaS Multi-Tenant' : 'Offline Mode (Local)'}
               </p>
             </div>
             <button 
               onClick={() => setIsSidebarOpen(false)}
-              className="lg:hidden ml-auto p-2 text-gray-500 hover:text-white"
+              className="lg:hidden ml-auto p-2 text-theme-secondary hover:text-white"
             >
               <X size={20} />
             </button>
@@ -155,20 +155,20 @@ const MainLayout = ({ user, currentView, setView, children }) => {
             <div className="mb-8 relative">
                 <button 
                     onClick={() => setShowOutletSelector(!showOutletSelector)}
-                    className="w-full flex items-center gap-3 p-4 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 transition-all text-left"
+                    className="w-full flex items-center gap-3 p-4 bg-theme-surface-soft border border-theme-border-strong rounded-2xl hover:bg-theme-surface-strong transition-all text-left"
                 >
                     <div className="w-8 h-8 bg-secondary/20 text-secondary rounded-xl flex items-center justify-center">
                         <Store size={18} />
                     </div>
                     <div className="flex-1 overflow-hidden">
-                        <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Cabang Aktif</p>
+                        <p className="text-[10px] text-theme-secondary uppercase font-bold tracking-widest">Cabang Aktif</p>
                         <p className="font-bold truncate text-sm">{activeOutlet.name}</p>
                     </div>
-                    <ChevronDown size={16} className={`text-gray-500 transition-transform ${showOutletSelector ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={16} className={`text-theme-secondary transition-transform ${showOutletSelector ? 'rotate-180' : ''}`} />
                 </button>
 
                 {showOutletSelector && (
-                    <div className="absolute top-full left-0 right-0 mt-2 z-[60] bg-dark/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="absolute top-full left-0 right-0 mt-2 z-[60] bg-dark/90 backdrop-blur-xl border border-theme-border-strong rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                         <div className="p-2 space-y-1">
                             {outlets.map(outlet => (
                                 <button 
@@ -176,7 +176,7 @@ const MainLayout = ({ user, currentView, setView, children }) => {
                                     onClick={() => handleOutletSwitch(outlet.id)}
                                     className={`
                                         w-full flex items-center justify-between p-3 rounded-xl transition-all
-                                        ${selectedOutletId === outlet.id ? 'bg-primary/20 text-primary' : 'hover:bg-white/5 text-gray-400'}
+                                        ${selectedOutletId === outlet.id ? 'bg-primary/20 text-primary' : 'hover:bg-theme-surface-soft text-theme-muted'}
                                     `}
                                 >
                                     <span className="font-bold text-sm">{outlet.name}</span>
@@ -191,11 +191,11 @@ const MainLayout = ({ user, currentView, setView, children }) => {
 
           {/* Subscription Status (Owner Only) */}
           {user.role === 'owner' && tenant && (
-            <div className="mb-6 p-4 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/5 border border-white/5">
+            <div className="mb-6 p-4 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/5 border border-theme-border-soft">
                 <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                         <Crown size={14} className="text-primary" />
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Paket Layanan</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-theme-muted">Paket Layanan</span>
                     </div>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                         tenant.subscription_status === 'active' ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
@@ -205,7 +205,7 @@ const MainLayout = ({ user, currentView, setView, children }) => {
                 </div>
                 <p className="text-sm font-bold mb-1">{tenant.plan_name || 'Trial'}</p>
                 <div className="flex items-center justify-between">
-                    <p className="text-[10px] text-gray-500">
+                    <p className="text-[10px] text-theme-secondary">
                         Sisa {Math.ceil((new Date(tenant.expiry_date) - new Date()) / (1000 * 60 * 60 * 24))} Hari
                     </p>
                     <button 
@@ -234,7 +234,7 @@ const MainLayout = ({ user, currentView, setView, children }) => {
                   w-full flex items-center gap-4 px-4 py-4 rounded-2xl transition-all group
                   ${currentView === item.id 
                     ? 'bg-primary text-white shadow-lg shadow-primary/10' 
-                    : 'text-gray-400 hover:text-white hover:bg-white/5'}
+                    : 'text-theme-muted hover:text-white hover:bg-theme-surface-soft'}
                 `}
               >
                 <item.icon size={20} className={currentView === item.id ? 'text-white' : 'group-hover:scale-110 transition-transform'} />
@@ -247,11 +247,11 @@ const MainLayout = ({ user, currentView, setView, children }) => {
           </nav>
 
           {/* Theme Toggle & User Profile & Logout */}
-          <div className="mt-auto pt-8 border-t border-white/5">
+          <div className="mt-auto pt-8 border-t border-theme-border-soft">
             {/* Theme Toggle */}
             <button 
               onClick={toggleTheme}
-              className="w-full flex items-center gap-4 px-4 py-3 mb-4 rounded-2xl text-gray-400 hover:text-white hover:bg-white/5 transition-all font-semibold group"
+              className="w-full flex items-center gap-4 px-4 py-3 mb-4 rounded-2xl text-theme-muted hover:text-white hover:bg-theme-surface-soft transition-all font-semibold group"
             >
               {theme === 'dark' ? (
                 <Sun size={20} className="group-hover:rotate-45 transition-transform" />
@@ -267,7 +267,7 @@ const MainLayout = ({ user, currentView, setView, children }) => {
               </div>
               <div className="overflow-hidden">
                 <p className="font-bold truncate">{user?.name || user?.email || 'Unknown User'}</p>
-                <p className="text-xs text-gray-500 truncate capitalize">{user?.role || 'User'}</p>
+                <p className="text-xs text-theme-secondary truncate capitalize">{user?.role || 'User'}</p>
               </div>
             </div>
             <button 
@@ -287,12 +287,12 @@ const MainLayout = ({ user, currentView, setView, children }) => {
         <div className="lg:hidden sticky top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 backdrop-blur-md border-b" style={{ backgroundColor: 'color-mix(in srgb, var(--bg-page) 60%, transparent)', borderColor: 'var(--border-subtle)' }}>
           <button 
             onClick={() => setIsSidebarOpen(true)}
-            className="p-2 hover:bg-white/5 rounded-xl transition-all"
+            className="p-2 hover:bg-theme-surface-soft rounded-xl transition-all"
           >
             <Menu size={20} />
           </button>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl overflow-hidden shadow-lg shadow-primary/20 border border-white/10 bg-white/5 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl overflow-hidden shadow-lg shadow-primary/20 border border-theme-border-strong bg-theme-surface-soft flex items-center justify-center">
               <img src={logoImg} alt="Alam Subur Logo" className="w-full h-full object-cover" />
             </div>
             <span className="font-bold text-sm tracking-tight">Alam Subur</span>

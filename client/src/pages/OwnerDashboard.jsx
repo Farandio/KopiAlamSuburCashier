@@ -105,7 +105,7 @@ const OwnerDashboard = ({ tenantId }) => {
           <div className="flex items-center justify-between mb-8">
             <div>
               <h3 className="text-xl font-bold">Analitik Penjualan</h3>
-              <p className="text-sm text-gray-500">Performa penjualan hari ini</p>
+              <p className="text-sm text-theme-secondary">Performa penjualan hari ini</p>
             </div>
           </div>
           <div className="h-80 w-full">
@@ -129,7 +129,7 @@ const OwnerDashboard = ({ tenantId }) => {
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-gray-500 italic">Belum ada data penjualan hari ini</div>
+              <div className="h-full flex items-center justify-center text-theme-secondary italic">Belum ada data penjualan hari ini</div>
             )}
           </div>
         </div>
@@ -138,7 +138,7 @@ const OwnerDashboard = ({ tenantId }) => {
         <div className="glass-card p-8">
           <div className="mb-8">
             <h3 className="text-xl font-bold">Produk Terlaris</h3>
-            <p className="text-sm text-gray-500">Volume penjualan per item</p>
+            <p className="text-sm text-theme-secondary">Volume penjualan per item</p>
           </div>
           <div className="h-80 w-full">
             {topProducts.length > 0 ? (
@@ -166,26 +166,26 @@ const OwnerDashboard = ({ tenantId }) => {
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-gray-500 italic">Belum ada data produk terlaris</div>
+              <div className="h-full flex items-center justify-center text-theme-secondary italic">Belum ada data produk terlaris</div>
             )}
           </div>
         </div>
 
         {/* Live Feed - Moved to bottom or full width below */}
         <div className="xl:col-span-3 glass-card flex flex-col">
-          <div className="p-8 border-b border-white/5 flex items-center justify-between">
+          <div className="p-8 border-b border-theme-border-soft flex items-center justify-between">
             <h3 className="text-xl font-bold">Live Activity</h3>
             <span className="flex h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
           </div>
           <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {recentTransactions.map((tx, idx) => (
-              <div key={idx} className="flex items-center gap-4 animate-slide-up bg-white/5 p-4 rounded-2xl">
+              <div key={idx} className="flex items-center gap-4 animate-slide-up bg-theme-surface-soft p-4 rounded-2xl">
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
                   <Coffee size={20} />
                 </div>
                 <div className="flex-1">
                   <p className="font-bold">Pesanan #{tx.id ? tx.id.slice(0, 8) : 'Baru'}</p>
-                  <p className="text-xs text-gray-500">{new Date(tx.created_at).toLocaleTimeString()}</p>
+                  <p className="text-xs text-theme-secondary">{new Date(tx.created_at).toLocaleTimeString()}</p>
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-green-400">Rp {tx.total_amount.toLocaleString()}</p>
@@ -209,7 +209,7 @@ const StatCard = ({ title, value, trend, icon: Icon, color }) => {
     primary: 'text-primary bg-primary/10',
     accent: 'text-accent bg-accent/10',
     secondary: 'text-secondary bg-secondary/10',
-    gray: 'text-gray-400 bg-white/5'
+    gray: 'text-theme-muted bg-theme-surface-soft'
   };
 
   return (
@@ -225,7 +225,7 @@ const StatCard = ({ title, value, trend, icon: Icon, color }) => {
           </div>
         )}
       </div>
-      <p className="text-gray-500 text-sm font-medium mb-1">{title}</p>
+      <p className="text-theme-secondary text-sm font-medium mb-1">{title}</p>
       <h4 className="text-2xl font-bold">{value}</h4>
     </div>
   );
