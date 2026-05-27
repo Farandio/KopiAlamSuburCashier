@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import transactionService from '../services/transactionService';
 import tenantService from '../services/tenantService';
 import expenseService from '../services/expenseService';
@@ -11,7 +10,6 @@ import {
 } from 'lucide-react';
 
 const HistoryPage = () => {
-  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('transaksi'); // 'transaksi' | 'pengeluaran' | 'laporan'
   
   const [transactions, setTransactions] = useState([]);
@@ -26,17 +24,12 @@ const HistoryPage = () => {
   const [showAddExpense, setShowAddExpense] = useState(false);
   const [newExpense, setNewExpense] = useState({ amount: '', category: 'Bahan Baku', description: '', expense_date: '' });
 
-  useEffect(() => {
-    fetchData();
-    fetchSettings();
-  }, []);
-
   const fetchSettings = async () => {
     try {
       const data = await tenantService.getSettings();
       setTenantSettings(data);
-    } catch (err) {
-      console.error('Failed to fetch settings', err);
+    } catch (error) {
+      console.error('Failed to fetch settings', error);
     }
   };
 
@@ -49,12 +42,17 @@ const HistoryPage = () => {
       ]);
       setTransactions(txData);
       setExpenses(exData);
-    } catch (err) {
+    } catch (error) {
       console.error('Failed to fetch data');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+    fetchSettings();
+  }, []);
 
   const filteredTransactions = transactions.filter(tx => {
     const matchesSearch = 
@@ -82,9 +80,9 @@ const HistoryPage = () => {
       setShowAddExpense(false);
       setNewExpense({ amount: '', category: 'Bahan Baku', description: '', expense_date: '' });
       fetchData();
-    } catch (err) {
+    } catch (error) {
       alert("Gagal mencatat pengeluaran");
-      console.error(err);
+      console.error(error);
     }
   };
 
@@ -93,9 +91,9 @@ const HistoryPage = () => {
     try {
       await expenseService.deleteExpense(id);
       fetchData();
-    } catch (err) {
+    } catch (error) {
       alert("Gagal menghapus");
-      console.error(err);
+      console.error(error);
     }
   };
 
@@ -256,9 +254,6 @@ const HistoryPage = () => {
       {/* HEADER */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate(-1)} className="p-2 bg-theme-surface-soft hover:bg-theme-surface-strong rounded-full transition-colors">
-            <ArrowLeft size={20} />
-          </button>
           <h1 className="text-xl md:text-2xl font-bold">Riwayat & Laporan</h1>
         </div>
         {activeTab !== 'laporan' && (
