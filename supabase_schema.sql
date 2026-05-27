@@ -124,6 +124,17 @@ CREATE TABLE IF NOT EXISTS public.customers (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- 8. Expenses
+CREATE TABLE IF NOT EXISTS public.expenses (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id UUID REFERENCES public.tenants(id) ON DELETE CASCADE,
+    amount REAL NOT NULL,
+    category TEXT NOT NULL,
+    description TEXT,
+    expense_date DATE DEFAULT CURRENT_DATE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- ROW LEVEL SECURITY (RLS) --
 ALTER TABLE public.tenants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
@@ -134,6 +145,7 @@ ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.customers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.transaction_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.shifts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.expenses ENABLE ROW LEVEL SECURITY;
 
 -- Fungsi Bypass untuk membaca Tenant ID secara aman (mencegah infinite recursion)
 CREATE OR REPLACE FUNCTION public.get_auth_tenant_id()
@@ -225,6 +237,16 @@ DROP POLICY IF EXISTS "Customers update policy" ON public.customers;
 CREATE POLICY "Customers update policy" ON public.customers FOR UPDATE USING (tenant_id = public.get_auth_tenant_id());
 DROP POLICY IF EXISTS "Customers delete policy" ON public.customers;
 CREATE POLICY "Customers delete policy" ON public.customers FOR DELETE USING (tenant_id = public.get_auth_tenant_id());
+
+-- Expenses
+DROP POLICY IF EXISTS "Expenses view policy" ON public.expenses;
+CREATE POLICY "Expenses view policy" ON public.expenses FOR SELECT USING (tenant_id = public.get_auth_tenant_id());
+DROP POLICY IF EXISTS "Expenses insert policy" ON public.expenses;
+CREATE POLICY "Expenses insert policy" ON public.expenses FOR INSERT WITH CHECK (tenant_id = public.get_auth_tenant_id());
+DROP POLICY IF EXISTS "Expenses update policy" ON public.expenses;
+CREATE POLICY "Expenses update policy" ON public.expenses FOR UPDATE USING (tenant_id = public.get_auth_tenant_id());
+DROP POLICY IF EXISTS "Expenses delete policy" ON public.expenses;
+CREATE POLICY "Expenses delete policy" ON public.expenses FOR DELETE USING (tenant_id = public.get_auth_tenant_id());
 
 -- ==========================================
 -- SUPABASE STORAGE: QRIS Images Bucket
