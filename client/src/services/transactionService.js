@@ -50,6 +50,11 @@ class TransactionService {
         total_amount: transactionData.total_amount,
         payment_method: transactionData.payment_method,
         status: 'preparing',
+        customer_id: transactionData.customer_id || null,
+        customer_name: transactionData.customer_name || null,
+        customer_phone: transactionData.customer_phone || null,
+        discount_name: transactionData.discount_name || null,
+        discount_amount: transactionData.discount_amount || 0,
         created_at: cached.created_at,
         items: transactionData.items, // attach items for printing
         is_offline: true
@@ -71,6 +76,11 @@ class TransactionService {
         total_amount: transactionData.total_amount,
         payment_method: transactionData.payment_method,
         status: 'preparing',
+        customer_id: transactionData.customer_id || null,
+        customer_name: transactionData.customer_name || null,
+        customer_phone: transactionData.customer_phone || null,
+        discount_name: transactionData.discount_name || null,
+        discount_amount: transactionData.discount_amount || 0,
         created_at: cached.created_at,
         items: transactionData.items,
         is_offline: true
@@ -92,7 +102,12 @@ class TransactionService {
         user_id: user.id,
         total_amount: transactionData.total_amount,
         payment_method: transactionData.payment_method,
-        status: transactionData.status || 'preparing'
+        status: transactionData.status || 'completed',
+        customer_id: transactionData.customer_id || null,
+        customer_name: transactionData.customer_name || null,
+        customer_phone: transactionData.customer_phone || null,
+        discount_name: transactionData.discount_name || null,
+        discount_amount: transactionData.discount_amount || 0
       }])
       .select()
       .single();

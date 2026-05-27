@@ -4,6 +4,7 @@ import userService from '../services/userService';
 import outletService from '../services/outletService';
 import printerService from '../services/printerService';
 import discountService from '../services/discountService';
+import customerService from '../services/customerService';
 import { 
   Store, 
   MapPin, 
@@ -41,7 +42,8 @@ import {
   TestTube,
   Receipt,
   Percent,
-  Tag
+  Tag,
+  UserCircle
 } from 'lucide-react';
 
 const TABS = [
@@ -49,11 +51,12 @@ const TABS = [
   { id: 'pembayaran', label: 'Pembayaran', icon: 'Banknote' },
   { id: 'printer', label: 'Printer', icon: 'Printer' },
   { id: 'pengguna', label: 'Pengguna', icon: 'Users' },
+  { id: 'pelanggan', label: 'Pelanggan', icon: 'UserCircle' },
   { id: 'diskon', label: 'Diskon', icon: 'Tag' },
   { id: 'langganan', label: 'Langganan', icon: 'Crown' },
 ];
 
-const TAB_ICONS = { Store, Banknote, Printer, Users, Crown, Tag };
+const TAB_ICONS = { Store, Banknote, Printer, Users, Crown, Tag, UserCircle };
 
 const SettingsPage = () => {
   const [activeTab, setActiveTab] = useState('bisnis');
@@ -102,6 +105,12 @@ const SettingsPage = () => {
   const [showAddDiscount, setShowAddDiscount] = useState(false);
   const [newDiscount, setNewDiscount] = useState({ name: '', type: 'percentage', value: '', is_active: true });
   const [editingDiscount, setEditingDiscount] = useState(null);
+
+  // Customers
+  const [customers, setCustomers] = useState([]);
+  const [showAddCustomer, setShowAddCustomer] = useState(false);
+  const [newCustomer, setNewCustomer] = useState({ name: '', phone: '', email: '', address: '', city: '', birth_date: '', gender: '', customer_type: 'Regular', notes: '', is_active: true });
+  const [editingCustomer, setEditingCustomer] = useState(null);
 
   // Subscription
   const [licenseKey, setLicenseKey] = useState('');
@@ -155,6 +164,10 @@ const SettingsPage = () => {
 
   const fetchDiscounts = async () => {
     try { const data = await discountService.getDiscounts(); setDiscounts(data); } catch(e) { setDiscounts([]); }
+  };
+
+  const fetchCustomers = async () => {
+    try { const data = await customerService.getCustomers(); setCustomers(data); } catch(e) { setCustomers([]); }
   };
 
   const handleAddDiscount = async (e) => {

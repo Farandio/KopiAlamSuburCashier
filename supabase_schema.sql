@@ -73,6 +73,11 @@ CREATE TABLE IF NOT EXISTS public.transactions (
     total_amount REAL NOT NULL,
     payment_method TEXT,
     status TEXT DEFAULT 'completed',
+    customer_id UUID,
+    customer_name TEXT,
+    customer_phone TEXT,
+    discount_name TEXT,
+    discount_amount REAL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -101,6 +106,24 @@ CREATE TABLE IF NOT EXISTS public.shifts (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- 7. Customers
+CREATE TABLE IF NOT EXISTS public.customers (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id UUID REFERENCES public.tenants(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    phone TEXT,
+    email TEXT,
+    address TEXT,
+    city TEXT,
+    birth_date DATE,
+    gender TEXT,
+    customer_type TEXT DEFAULT 'Regular',
+    notes TEXT,
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- ROW LEVEL SECURITY (RLS) --
 ALTER TABLE public.tenants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
@@ -108,6 +131,7 @@ ALTER TABLE public.outlets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.customers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.transaction_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.shifts ENABLE ROW LEVEL SECURITY;
 
@@ -191,6 +215,16 @@ DROP POLICY IF EXISTS "Shifts insert policy" ON public.shifts;
 CREATE POLICY "Shifts insert policy" ON public.shifts FOR INSERT WITH CHECK (tenant_id = public.get_auth_tenant_id());
 DROP POLICY IF EXISTS "Shifts update policy" ON public.shifts;
 CREATE POLICY "Shifts update policy" ON public.shifts FOR UPDATE USING (tenant_id = public.get_auth_tenant_id());
+
+-- Customers
+DROP POLICY IF EXISTS "Customers view policy" ON public.customers;
+CREATE POLICY "Customers view policy" ON public.customers FOR SELECT USING (tenant_id = public.get_auth_tenant_id());
+DROP POLICY IF EXISTS "Customers insert policy" ON public.customers;
+CREATE POLICY "Customers insert policy" ON public.customers FOR INSERT WITH CHECK (tenant_id = public.get_auth_tenant_id());
+DROP POLICY IF EXISTS "Customers update policy" ON public.customers;
+CREATE POLICY "Customers update policy" ON public.customers FOR UPDATE USING (tenant_id = public.get_auth_tenant_id());
+DROP POLICY IF EXISTS "Customers delete policy" ON public.customers;
+CREATE POLICY "Customers delete policy" ON public.customers FOR DELETE USING (tenant_id = public.get_auth_tenant_id());
 
 -- ==========================================
 -- SUPABASE STORAGE: QRIS Images Bucket
