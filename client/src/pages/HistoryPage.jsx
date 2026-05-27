@@ -1,30 +1,33 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import transactionService from '../services/transactionService';
 import tenantService from '../services/tenantService';
+import expenseService from '../services/expenseService';
 import { 
-  History, 
-  Search, 
-  Calendar, 
-  ChevronRight, 
-  FileText, 
-  User, 
-  CreditCard,
-  Loader2,
-  X,
-  Printer,
-  Download
+  Search, Calendar, ChevronRight, FileText, 
+  Loader2, X, Printer, Download,
+  ArrowLeft, Plus,
+  TrendingUp, TrendingDown, DollarSign, SlidersHorizontal, Receipt
 } from 'lucide-react';
 
 const HistoryPage = () => {
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('transaksi'); // 'transaksi' | 'pengeluaran' | 'laporan'
+  
   const [transactions, setTransactions] = useState([]);
+  const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterDate, setFilterDate] = useState('');
-  const [selectedTx, setSelectedTx] = useState(null);
   const [tenantSettings, setTenantSettings] = useState(null);
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterDate, setFilterDate] = useState('');
+  
+  const [selectedTx, setSelectedTx] = useState(null);
+  const [showAddExpense, setShowAddExpense] = useState(false);
+  const [newExpense, setNewExpense] = useState({ amount: '', category: 'Bahan Baku', description: '', expense_date: '' });
+
   useEffect(() => {
-    fetchTransactions();
+    fetchData();
     fetchSettings();
   }, []);
 
@@ -33,40 +36,24 @@ const HistoryPage = () => {
       const data = await tenantService.getSettings();
       setTenantSettings(data);
     } catch (err) {
-      console.error('Failed to fetch settings');
+      console.error('Failed to fetch settings', err);
     }
   };
 
-  const fetchTransactions = async () => {
+  const fetchData = async () => {
     setLoading(true);
     try {
-      const data = await transactionService.getTransactions();
-      setTransactions(data);
+      const [txData, exData] = await Promise.all([
+        transactionService.getTransactions(),
+        expenseService.getExpenses()
+      ]);
+      setTransactions(txData);
+      setExpenses(exData);
     } catch (err) {
-      console.error('Failed to fetch history');
+      console.error('Failed to fetch data');
     } finally {
       setLoading(false);
     }
-  };
-
-  const exportToCSV = () => {
-    if (transactions.length === 0) return;
-    const headers = ['ID Transaksi', 'Waktu', 'Kasir', 'Daftar Item', 'Total (Rp)', 'Metode Bayar'];
-    const rows = filteredTransactions.map(tx => [
-      tx.id,
-      new Date(tx.created_at).toLocaleString('id-ID'),
-      tx.user_name || 'Staff',
-      tx.items?.map(i => `${i.name} (${i.quantity}x)`).join(' | '),
-      tx.total_amount,
-      tx.payment_method
-    ]);
-    const csvContent = "\ufeff" + [headers, ...rows].map(e => e.map(cell => `"${cell}"`).join(';')).join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `Laporan_Penjualan_${filterDate || 'Semua'}_${new Date().getTime()}.csv`);
-    link.click();
   };
 
   const filteredTransactions = transactions.filter(tx => {
@@ -78,12 +65,87 @@ const HistoryPage = () => {
     return matchesSearch && matchesDate;
   });
 
+  const filteredExpenses = expenses.filter(ex => {
+    const matchesSearch = ex.category?.toLowerCase().includes(searchQuery.toLowerCase()) || (ex.description || '').toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesDate = !filterDate || ex.expense_date === filterDate;
+    return matchesSearch && matchesDate;
+  });
+
+  const totalIncome = useMemo(() => filteredTransactions.reduce((sum, tx) => sum + (tx.total_amount || 0), 0), [filteredTransactions]);
+  const totalExpense = useMemo(() => filteredExpenses.reduce((sum, ex) => sum + (ex.amount || 0), 0), [filteredExpenses]);
+  const netProfit = totalIncome - totalExpense;
+
+  const handleAddExpense = async (e) => {
+    e.preventDefault();
+    try {
+      await expenseService.addExpense(newExpense);
+      setShowAddExpense(false);
+      setNewExpense({ amount: '', category: 'Bahan Baku', description: '', expense_date: '' });
+      fetchData();
+    } catch (err) {
+      alert("Gagal mencatat pengeluaran");
+      console.error(err);
+    }
+  };
+
+  const handleDeleteExpense = async (id) => {
+    if (!window.confirm("Hapus pengeluaran ini?")) return;
+    try {
+      await expenseService.deleteExpense(id);
+      fetchData();
+    } catch (err) {
+      alert("Gagal menghapus");
+      console.error(err);
+    }
+  };
+
+  const exportToCSV = () => {
+    if (activeTab === 'transaksi') {
+        if (filteredTransactions.length === 0) return;
+        const headers = ['ID Transaksi', 'Waktu', 'Kasir', 'Daftar Item', 'Total (Rp)', 'Metode Bayar'];
+        const rows = filteredTransactions.map(tx => [
+        tx.id,
+        new Date(tx.created_at).toLocaleString('id-ID'),
+        tx.user_name || 'Staff',
+        tx.items?.map(i => `${i.name} (${i.quantity}x)`).join(' | '),
+        tx.total_amount,
+        tx.payment_method
+        ]);
+        const csvContent = "\ufeff" + [headers, ...rows].map(e => e.map(cell => `"${cell}"`).join(';')).join('\n');
+        downloadCSV(csvContent, 'Transaksi');
+    } else if (activeTab === 'pengeluaran') {
+        if (filteredExpenses.length === 0) return;
+        const headers = ['ID Pengeluaran', 'Waktu', 'Kategori', 'Deskripsi', 'Jumlah (Rp)'];
+        const rows = filteredExpenses.map(ex => [
+            ex.id,
+            ex.expense_date,
+            ex.category,
+            ex.description || '-',
+            ex.amount
+        ]);
+        const csvContent = "\ufeff" + [headers, ...rows].map(e => e.map(cell => `"${cell}"`).join(';')).join('\n');
+        downloadCSV(csvContent, 'Pengeluaran');
+    }
+  };
+
+  const downloadCSV = (content, prefix) => {
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `Laporan_${prefix}_${filterDate || 'Semua'}_${new Date().getTime()}.csv`);
+    link.click();
+  };
+
   const handlePrintReport = () => {
+    if (activeTab === 'pengeluaran' || activeTab === 'laporan') {
+      alert("Fitur cetak saat ini difokuskan untuk tab Transaksi. Silakan gunakan tombol Export CSV untuk Pengeluaran.");
+      return;
+    }
     if (filteredTransactions.length === 0) {
       alert('Tidak ada data untuk dicetak');
       return;
     }
-
     const printWindow = window.open('', '_blank', 'width=1100,height=900');
     const tableRows = filteredTransactions.map(tx => `
       <tr style="border-bottom: 1px solid #eee;">
@@ -102,13 +164,10 @@ const HistoryPage = () => {
       </tr>
     `).join('');
 
-    const totalIncome = filteredTransactions.reduce((sum, tx) => sum + (tx.total_amount || 0), 0);
-
     printWindow.document.write(`
       <html>
         <head>
           <title>LAPORAN PREMIUM - ${tenantSettings?.name || 'Kopi Alam Subur'}</title>
-          <script src="https://cdn.tailwindcss.com"></script>
           <style>
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
             body { font-family: 'Inter', sans-serif; padding: 40px; background: white; color: black; -webkit-print-color-adjust: exact !important; }
@@ -116,23 +175,17 @@ const HistoryPage = () => {
           </style>
         </head>
         <body>
-          <div class="flex justify-between items-start mb-16">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 64px;">
             <div>
-              <div class="flex items-center gap-6 mb-6">
-                ${tenantSettings?.logo_url ? `<img src="${tenantSettings.logo_url}" style="height: 64px; object-fit: contain; filter: grayscale(100%);" />` : ''}
-                <div>
-                  <h1 style="font-size: 40px; font-weight: 900; color: #8B4513; text-transform: uppercase; letter-spacing: -2px; line-height: 1;">${tenantSettings?.name || 'Kopi Alam Subur'}</h1>
-                  <p style="color: #999; font-weight: bold; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;">${tenantSettings?.address || 'Laporan Resmi Penjualan'}</p>
-                </div>
-              </div>
-              <div style="display: flex; gap: 40px;">
+              <h1 style="font-size: 40px; font-weight: 900; color: #8B4513; text-transform: uppercase; letter-spacing: -2px; margin: 0;">${tenantSettings?.name || 'Kopi Alam Subur'}</h1>
+              <p style="color: #999; font-weight: bold; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;">Laporan Resmi Penjualan</p>
+              <div style="display: flex; gap: 40px; margin-top: 20px;">
                 <div><p style="font-size: 10px; color: #999; text-transform: uppercase; font-weight: 900;">Periode</p><p style="font-weight: 900;">${filterDate || 'Semua Waktu'}</p></div>
                 <div><p style="font-size: 10px; color: #999; text-transform: uppercase; font-weight: 900;">Total</p><p style="font-weight: 900;">${filteredTransactions.length} Transaksi</p></div>
               </div>
             </div>
             <div style="text-align: right;">
               <div style="background: #1A1A1A; color: white; padding: 8px 16px; border-radius: 8px; font-weight: 900; font-size: 10px; display: inline-block; margin-bottom: 12px;">LAPORAN FINAL</div>
-              <p style="font-size: 11px; color: #999;">Merchant ID: <b>${String(tenantSettings?.id || '').substring(0,8)}</b></p>
               <p style="font-size: 11px; color: #999;">Dicetak: ${new Date().toLocaleString('id-ID')}</p>
             </div>
           </div>
@@ -155,17 +208,6 @@ const HistoryPage = () => {
               </tr>
             </tfoot>
           </table>
-          <div style="margin-top: 100px; display: flex; justify-content: space-between; border-top: 2px solid #eee; padding-top: 30px; page-break-inside: avoid;">
-            <div style="max-width: 400px;">
-              <p style="font-size: 11px; font-weight: 900; color: #999; text-transform: uppercase;">Legal Disclaimer</p>
-              <p style="font-size: 10px; color: #999; font-style: italic;">Dokumen ini merupakan laporan resmi Kopi Alam Subur SaaS POS. Segala bentuk manipulasi data pada laporan ini merupakan pelanggaran kebijakan.</p>
-            </div>
-            <div style="text-align: center; width: 250px;">
-              <p style="font-size: 10px; font-weight: 900; color: #999; text-transform: uppercase; margin-bottom: 80px;">Otorisasi,</p>
-              <div style="height: 2px; background: #eee; margin-bottom: 8px;"></div>
-              <p style="font-weight: 900; text-transform: uppercase;">${tenantSettings?.name || 'Owner'}</p>
-            </div>
-          </div>
           <script>window.onload = () => { setTimeout(() => { window.print(); window.close(); }, 800); };</script>
         </body>
       </html>
@@ -210,60 +252,213 @@ const HistoryPage = () => {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex justify-between items-center">
-        <div><h1 className="text-3xl font-bold">Riwayat Transaksi</h1><p className="text-theme-secondary">Log lengkap penjualan harian Anda</p></div>
-      </div>
-
-      <div className="flex flex-col md:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-theme-secondary" size={20} />
-          <input type="text" placeholder="Cari..." className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-primary transition-all" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+    <div className="space-y-6">
+      {/* HEADER */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button onClick={() => navigate(-1)} className="p-2 bg-theme-surface-soft hover:bg-theme-surface-strong rounded-full transition-colors">
+            <ArrowLeft size={20} />
+          </button>
+          <h1 className="text-xl md:text-2xl font-bold">Riwayat & Laporan</h1>
         </div>
-        <input type="date" className="bg-theme-surface-soft border border-theme-border-strong rounded-2xl py-4 px-6 focus:outline-none focus:border-primary text-gray-300 cursor-pointer" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} />
-        <button onClick={handlePrintReport} className="premium-button bg-primary text-white shadow-lg shadow-primary/20"><Printer size={20} /> Cetak Laporan Premium</button>
-        <button onClick={exportToCSV} className="premium-button bg-theme-surface-soft text-theme-muted"><Download size={20} /></button>
-      </div>
-
-      <div className="space-y-4">
-        {loading ? (
-          <div className="p-20 flex flex-col items-center justify-center gap-4 text-theme-secondary"><Loader2 className="animate-spin" size={40} /></div>
-        ) : (
-          filteredTransactions.map((tx, idx) => (
-            <div key={tx.id || idx} onClick={() => setSelectedTx(tx)} className="glass-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.05]">
-              <div className="flex items-center gap-6">
-                <div className="w-14 h-14 bg-theme-surface-soft rounded-2xl flex items-center justify-center text-primary"><FileText size={24} /></div>
-                <div><h4 className="font-bold text-lg">#{tx.id}</h4><p className="text-sm text-theme-secondary">{new Date(tx.created_at).toLocaleString()}</p></div>
-              </div>
-              <div className="flex items-center gap-8"><div className="text-right"><p className="text-xl font-bold text-primary">Rp {tx.total_amount.toLocaleString()}</p><span className="text-xs text-theme-secondary">{tx.user_name} • {tx.payment_method}</span></div><ChevronRight className="text-gray-700" /></div>
-            </div>
-          ))
+        {activeTab !== 'laporan' && (
+          <button onClick={exportToCSV} className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition-all text-sm shadow-lg shadow-green-600/20">
+            <Download size={16} /> Export
+          </button>
         )}
       </div>
 
+      {/* TABS */}
+      <div className="flex bg-theme-surface-soft p-1 rounded-xl">
+        <button onClick={() => setActiveTab('transaksi')} className={`flex-1 py-2.5 rounded-lg text-sm font-bold flex justify-center items-center gap-2 transition-all ${activeTab === 'transaksi' ? 'bg-primary text-white shadow-md' : 'text-theme-secondary hover:text-white'}`}>
+          <Receipt size={16} /> Transaksi
+        </button>
+        <button onClick={() => setActiveTab('pengeluaran')} className={`flex-1 py-2.5 rounded-lg text-sm font-bold flex justify-center items-center gap-2 transition-all ${activeTab === 'pengeluaran' ? 'bg-primary text-white shadow-md' : 'text-theme-secondary hover:text-white'}`}>
+          <TrendingDown size={16} /> Pengeluaran
+        </button>
+        <button onClick={() => setActiveTab('laporan')} className={`flex-1 py-2.5 rounded-lg text-sm font-bold flex justify-center items-center gap-2 transition-all ${activeTab === 'laporan' ? 'bg-primary text-white shadow-md' : 'text-theme-secondary hover:text-white'}`}>
+          <TrendingUp size={16} /> Laporan
+        </button>
+      </div>
+
+      {/* FILTERS */}
+      <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide">
+        <div className="flex flex-col text-xs font-bold text-theme-muted uppercase tracking-wider min-w-max mr-2">
+          Filter Aktif
+        </div>
+        <div className="relative">
+          <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-theme-secondary" size={14} />
+          <input type="date" className="pl-9 pr-3 py-1.5 bg-theme-surface-soft border border-theme-border-strong rounded-full text-xs focus:outline-none focus:border-primary text-theme-main min-w-max" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} />
+        </div>
+        <div className="relative flex-1 min-w-[150px] max-w-xs">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-theme-secondary" size={14} />
+          <input type="text" placeholder="Cari..." className="w-full pl-9 pr-3 py-1.5 bg-theme-surface-soft border border-theme-border-strong rounded-full text-xs focus:outline-none focus:border-primary text-theme-main" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+        </div>
+        {activeTab === 'transaksi' && (
+          <button onClick={handlePrintReport} className="ml-auto p-2 bg-theme-surface-soft hover:bg-theme-surface-strong border border-theme-border-strong rounded-full text-theme-secondary transition-colors" title="Print Laporan">
+            <Printer size={16} />
+          </button>
+        )}
+      </div>
+
+      {/* CONTENT AREA */}
+      <div className="mt-4">
+        {loading ? (
+          <div className="p-20 flex flex-col items-center justify-center gap-4 text-theme-secondary"><Loader2 className="animate-spin" size={40} /></div>
+        ) : (
+          <>
+            {/* TAB: TRANSAKSI */}
+            {activeTab === 'transaksi' && (
+              <div className="space-y-4">
+                {filteredTransactions.length === 0 ? (
+                  <div className="bg-white/70 dark:bg-theme-surface-soft rounded-3xl p-10 flex flex-col items-center text-center">
+                    <Receipt size={64} className="text-theme-muted mb-4 opacity-50" />
+                    <h3 className="font-bold text-lg text-theme-main mb-1">Tidak ada transaksi</h3>
+                    <p className="text-sm text-theme-secondary">Belum ada transaksi pada periode yang dipilih</p>
+                  </div>
+                ) : (
+                  filteredTransactions.map((tx, idx) => (
+                    <div key={tx.id || idx} onClick={() => setSelectedTx(tx)} className="glass-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-theme-surface-strong transition-all">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-theme-surface-strong rounded-xl flex items-center justify-center text-primary shrink-0"><FileText size={20} /></div>
+                        <div><h4 className="font-bold">#{tx.id}</h4><p className="text-xs text-theme-secondary">{new Date(tx.created_at).toLocaleString()}</p></div>
+                      </div>
+                      <div className="flex items-center gap-6"><div className="text-right"><p className="text-lg font-bold text-primary">Rp {tx.total_amount.toLocaleString()}</p><span className="text-[10px] uppercase font-bold text-theme-secondary">{tx.user_name} • {tx.payment_method}</span></div><ChevronRight className="text-theme-muted" size={16} /></div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {/* TAB: PENGELUARAN */}
+            {activeTab === 'pengeluaran' && (
+              <div className="space-y-4">
+                <button onClick={() => setShowAddExpense(true)} className="w-full py-4 border-2 border-dashed border-theme-border-strong rounded-2xl flex items-center justify-center gap-2 font-bold text-theme-secondary hover:text-primary hover:border-primary transition-all hover:bg-primary/5">
+                  <Plus size={20} /> Catat Pengeluaran Baru
+                </button>
+                {filteredExpenses.length === 0 ? (
+                  <div className="bg-white/70 dark:bg-theme-surface-soft rounded-3xl p-10 flex flex-col items-center text-center mt-4">
+                    <TrendingDown size={64} className="text-theme-muted mb-4 opacity-50" />
+                    <h3 className="font-bold text-lg text-theme-main mb-1">Tidak ada pengeluaran</h3>
+                    <p className="text-sm text-theme-secondary">Belum ada pengeluaran yang dicatat</p>
+                  </div>
+                ) : (
+                  filteredExpenses.map((ex, idx) => (
+                    <div key={ex.id || idx} className="glass-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-red-500/10 rounded-xl flex items-center justify-center text-red-500 shrink-0"><TrendingDown size={20} /></div>
+                        <div><h4 className="font-bold">{ex.category}</h4><p className="text-xs text-theme-secondary">{ex.expense_date} • {ex.description || '-'}</p></div>
+                      </div>
+                      <div className="flex items-center gap-6">
+                        <div className="text-right"><p className="text-lg font-bold text-red-500">-Rp {ex.amount.toLocaleString()}</p></div>
+                        <button onClick={() => handleDeleteExpense(ex.id)} className="text-red-500/50 hover:text-red-500 p-2"><X size={16} /></button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {/* TAB: LAPORAN */}
+            {activeTab === 'laporan' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="glass-card p-6 flex items-start gap-4 bg-gradient-to-br from-green-500/10 to-transparent border-green-500/20">
+                    <div className="p-3 bg-green-500/20 text-green-500 rounded-xl"><TrendingUp size={24} /></div>
+                    <div>
+                      <p className="text-xs font-bold text-theme-muted uppercase tracking-wider mb-1">Total Pemasukan</p>
+                      <h3 className="text-2xl font-black text-green-500">Rp {totalIncome.toLocaleString()}</h3>
+                      <p className="text-xs text-theme-secondary mt-1">{filteredTransactions.length} Transaksi</p>
+                    </div>
+                  </div>
+                  <div className="glass-card p-6 flex items-start gap-4 bg-gradient-to-br from-red-500/10 to-transparent border-red-500/20">
+                    <div className="p-3 bg-red-500/20 text-red-500 rounded-xl"><TrendingDown size={24} /></div>
+                    <div>
+                      <p className="text-xs font-bold text-theme-muted uppercase tracking-wider mb-1">Total Pengeluaran</p>
+                      <h3 className="text-2xl font-black text-red-500">Rp {totalExpense.toLocaleString()}</h3>
+                      <p className="text-xs text-theme-secondary mt-1">{filteredExpenses.length} Pencatatan</p>
+                    </div>
+                  </div>
+                  <div className={`glass-card p-6 flex items-start gap-4 bg-gradient-to-br ${netProfit >= 0 ? 'from-primary/10 border-primary/20' : 'from-orange-500/10 border-orange-500/20'} to-transparent`}>
+                    <div className={`p-3 rounded-xl ${netProfit >= 0 ? 'bg-primary/20 text-primary' : 'bg-orange-500/20 text-orange-500'}`}><DollarSign size={24} /></div>
+                    <div>
+                      <p className="text-xs font-bold text-theme-muted uppercase tracking-wider mb-1">Laba Bersih</p>
+                      <h3 className={`text-2xl font-black ${netProfit >= 0 ? 'text-primary' : 'text-orange-500'}`}>Rp {netProfit.toLocaleString()}</h3>
+                      <p className="text-xs text-theme-secondary mt-1">Sisa Keuntungan</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="glass-card p-8 text-center text-theme-secondary">
+                  <SlidersHorizontal size={48} className="mx-auto mb-4 opacity-50" />
+                  <p className="font-bold">Analisis Lebih Dalam Tersedia Segera</p>
+                  <p className="text-sm">Grafik dan tren bulanan sedang dikembangkan.</p>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* MODAL TRANSAKSI DETAIL */}
       {selectedTx && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-dark/80 backdrop-blur-md">
           <div className="bg-white text-gray-900 w-full max-w-md p-8 rounded-3xl shadow-2xl relative animate-in zoom-in duration-300">
-            <button onClick={() => setSelectedTx(null)} className="absolute top-6 right-6 text-theme-muted"><X size={24} /></button>
+            <button onClick={() => setSelectedTx(null)} className="absolute top-6 right-6 text-gray-400 hover:text-black"><X size={24} /></button>
             <div className="text-center mb-8">
               <h2 className="text-2xl font-black text-primary uppercase leading-tight">{tenantSettings?.name || 'Kopi Alam Subur'}</h2>
-              <p className="text-[10px] text-theme-secondary uppercase font-bold tracking-widest">{tenantSettings?.address}</p>
+              <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">{tenantSettings?.address}</p>
             </div>
             <div className="border-y border-dashed border-gray-200 py-4 mb-6 text-sm space-y-1">
                 <div className="flex justify-between"><span>No. Transaksi</span><span className="font-bold">#{selectedTx.id}</span></div>
                 <div className="flex justify-between"><span>Kasir</span><span>{selectedTx.user_name}</span></div>
                 <div className="flex justify-between"><span>Waktu</span><span>{new Date(selectedTx.created_at).toLocaleString()}</span></div>
             </div>
-            <div className="space-y-4 mb-8 max-h-60 overflow-y-auto">
+            <div className="space-y-4 mb-8 max-h-60 overflow-y-auto pr-2">
               {selectedTx.items?.map((item, idx) => (
                 <div key={idx} className="flex justify-between text-sm font-bold"><span>{item.name} ({item.quantity}x)</span><span>Rp {(item.quantity * item.price_at_time).toLocaleString()}</span></div>
               ))}
             </div>
-            <div className="border-t-2 border-dark pt-4 flex justify-between text-lg font-black uppercase"><span>TOTAL</span><span>Rp {selectedTx.total_amount.toLocaleString()}</span></div>
-            <button onClick={() => handlePrintReceipt(selectedTx)} className="w-full mt-8 bg-dark text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-gray-800 transition-all"><Printer size={18} /> Cetak Struk</button>
+            <div className="border-t-2 border-black pt-4 flex justify-between text-lg font-black uppercase"><span>TOTAL</span><span>Rp {selectedTx.total_amount.toLocaleString()}</span></div>
+            <button onClick={() => handlePrintReceipt(selectedTx)} className="w-full mt-8 bg-black text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-gray-800 transition-all shadow-xl"><Printer size={18} /> Cetak Struk</button>
           </div>
         </div>
       )}
+
+      {/* MODAL TAMBAH PENGELUARAN */}
+      {showAddExpense && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-dark/80 backdrop-blur-md">
+          <div className="glass-card bg-[var(--bg-surface-solid)] w-full max-w-md p-8 rounded-3xl shadow-2xl relative animate-in zoom-in duration-300">
+            <button onClick={() => setShowAddExpense(false)} className="absolute top-6 right-6 text-theme-muted hover:text-white"><X size={24} /></button>
+            <h3 className="text-xl font-bold mb-6">Catat Pengeluaran</h3>
+            <form onSubmit={handleAddExpense} className="space-y-4">
+              <div>
+                <label className="text-xs font-bold text-theme-muted uppercase">Tanggal</label>
+                <input required type="date" className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 mt-1 focus:outline-none focus:border-primary text-theme-main" value={newExpense.expense_date} onChange={(e) => setNewExpense({...newExpense, expense_date: e.target.value})} />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-theme-muted uppercase">Nominal (Rp)</label>
+                <input required type="number" min="0" className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 mt-1 focus:outline-none focus:border-primary text-theme-main font-bold" placeholder="Contoh: 50000" value={newExpense.amount} onChange={(e) => setNewExpense({...newExpense, amount: e.target.value})} />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-theme-muted uppercase">Kategori</label>
+                <select required className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 mt-1 focus:outline-none focus:border-primary text-theme-main" value={newExpense.category} onChange={(e) => setNewExpense({...newExpense, category: e.target.value})}>
+                  <option value="Bahan Baku">Bahan Baku</option>
+                  <option value="Operasional">Operasional</option>
+                  <option value="Gaji">Gaji Karyawan</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-theme-muted uppercase">Deskripsi</label>
+                <textarea className="w-full bg-theme-surface-soft border border-theme-border-strong rounded-xl py-3 px-4 mt-1 focus:outline-none focus:border-primary text-theme-main resize-none h-24" placeholder="Keterangan pengeluaran..." value={newExpense.description} onChange={(e) => setNewExpense({...newExpense, description: e.target.value})}></textarea>
+              </div>
+              <button type="submit" className="w-full py-4 bg-primary text-white font-bold rounded-xl mt-4 hover:bg-primary/90 transition-all shadow-lg shadow-primary/20">Simpan Pengeluaran</button>
+            </form>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };
