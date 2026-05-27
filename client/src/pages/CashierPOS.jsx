@@ -673,7 +673,7 @@ const CashierPOS = () => {
 
       {showSuccess && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-dark/80 backdrop-blur-md animate-in fade-in duration-300 no-print">
-          <div className="glass-card p-10 max-w-sm w-full text-center shadow-[0_0_100px_rgba(139,69,19,0.2)] animate-in zoom-in duration-300">
+          <div className="glass-card bg-[var(--bg-surface-solid)] p-10 max-w-sm w-full text-center shadow-[0_0_100px_rgba(139,69,19,0.2)] animate-in zoom-in duration-300">
             <div className="w-24 h-24 bg-green-500 text-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-green-500/20">
               <CheckCircle2 size={56} />
             </div>
