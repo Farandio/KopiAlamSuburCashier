@@ -302,65 +302,7 @@ const SettingsPage = () => {
       </div>
 
       <div className="space-y-8">
-      {/* ===== TAB: BISNIS ===== */}
       {activeTab === 'bisnis' && (<>
-        {/* Subscription Plans */}
-        <section className="glass-card p-8 border-primary/20 bg-primary/5">
-            <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3"><Crown className="text-primary" size={24} /><h2 className="text-xl font-bold">Aktivasi Layanan Premium</h2></div>
-                <div className="bg-primary/10 px-4 py-2 rounded-xl border border-primary/20">
-                    <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Status Akun</p>
-                    <p className="text-sm font-bold text-primary">{settings.subscription_status === 'active' ? 'PREMIUM ACTIVE' : 'TRIAL / EXPIRED'}</p>
-                </div>
-            </div>
-            
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Activation Box */}
-                <div className="lg:col-span-1 p-6 bg-white/5 border border-white/10 rounded-3xl flex flex-col justify-center">
-                    <div className="flex items-center gap-2 mb-4 text-primary">
-                        <Key size={18} />
-                        <h3 className="font-bold">Aktivasi Lisensi</h3>
-                    </div>
-                    <p className="text-xs text-gray-500 mb-4">Masukkan kode lisensi yang Anda beli dari developer untuk memperpanjang masa aktif.</p>
-                    <form onSubmit={handleActivateKey} className="space-y-3">
-                        <input 
-                            type="text" 
-                            className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:border-primary outline-none"
-                            placeholder="KAS-XXXX-XXXX"
-                            value={licenseKey}
-                            onChange={(e) => setLicenseKey(e.target.value)}
-                        />
-                        <button 
-                            disabled={activating}
-                            className="w-full bg-primary text-white py-3 rounded-xl text-xs font-bold hover:bg-primary/90 transition-all disabled:opacity-50"
-                        >
-                            {activating ? 'Memproses...' : 'Aktivasi Sekarang'}
-                        </button>
-                    </form>
-                </div>
-
-                {/* Plans List */}
-                <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <PlanCard 
-                        name="Paket Bulanan" 
-                        price="Hubungi Admin" 
-                        features={['Akses Semua Fitur', 'Cabang Unlimited', 'Laporan & Analitik', 'Support Prioritas']} 
-                        active={settings.plan_name === 'Premium' && Math.ceil((new Date(settings.expiry_date) - new Date()) / (1000 * 60 * 60 * 24)) <= 31}
-                        onUpgrade={() => handleUpgrade('Premium', 1)}
-                        duration={null}
-                    />
-                    <PlanCard 
-                        name="Paket Tahunan" 
-                        price="Hubungi Admin" 
-                        features={['Hemat 30%!', 'Akses Semua Fitur', 'Cabang Unlimited', 'Laporan & Analitik', 'Support Prioritas']} 
-                        active={settings.plan_name === 'Premium' && Math.ceil((new Date(settings.expiry_date) - new Date()) / (1000 * 60 * 60 * 24)) > 31}
-                        onUpgrade={() => handleUpgrade('Premium', 12)}
-                        duration={null}
-                    />
-                </div>
-            </div>
-        </section>
-
         <form onSubmit={handleSubmit} className="space-y-8">
         <section className="glass-card p-8 space-y-6">
             <div className="flex items-center justify-between mb-4">
@@ -384,25 +326,6 @@ const SettingsPage = () => {
                     </div>
                 ))}
             </div>
-        </section>
-
-        {/* Manajemen Karyawan */}
-        <section className="glass-card p-8 space-y-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3"><Users className="text-secondary" size={24} /><h2 className="text-xl font-bold">Karyawan Cabang Ini</h2></div>
-            <button type="button" onClick={() => setShowAddUser(true)} className="flex items-center gap-2 text-sm font-bold text-primary hover:bg-primary/10 px-4 py-2 rounded-xl transition-all"><UserPlus size={18} /> Tambah Staf</button>
-          </div>
-          <div className="grid grid-cols-1 gap-4">
-            {users.map(user => (
-              <div key={user.id} className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
-                <div className="flex items-center gap-4">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${user.role === 'owner' ? 'bg-primary/20 text-primary' : 'bg-secondary/20 text-secondary'}`}>{user.role === 'owner' ? <Shield size={20} /> : <User size={20} />}</div>
-                  <div><p className="font-bold">{user.name}</p><p className="text-xs text-gray-500">{user.email} • <span className="capitalize">{user.role}</span></p></div>
-                </div>
-                {user.role !== 'owner' && <button type="button" onClick={() => handleDeleteUser(user.id)} className="p-2 text-gray-500 hover:text-red-500 transition-all"><Trash2 size={18} /></button>}
-              </div>
-            ))}
-          </div>
         </section>
 
         {/* Identitas Bisnis */}
@@ -674,8 +597,33 @@ const SettingsPage = () => {
 
       {/* ===== TAB: LANGGANAN ===== */}
       {activeTab === 'langganan' && (<>
+        <section className="glass-card p-8 border-primary/20 bg-primary/5">
+            <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3"><Crown className="text-primary" size={24} /><h2 className="text-xl font-bold">Aktivasi Layanan Premium</h2></div>
+                <div className="bg-primary/10 px-4 py-2 rounded-xl border border-primary/20">
+                    <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Status Akun</p>
+                    <p className="text-sm font-bold text-primary">{settings.subscription_status === 'active' ? 'PREMIUM ACTIVE' : 'TRIAL / EXPIRED'}</p>
+                </div>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-1 p-6 bg-white/5 border border-white/10 rounded-3xl flex flex-col justify-center">
+                    <div className="flex items-center gap-2 mb-4 text-primary"><Key size={18} /><h3 className="font-bold">Aktivasi Lisensi</h3></div>
+                    <p className="text-xs text-gray-500 mb-4">Masukkan kode lisensi untuk memperpanjang masa aktif.</p>
+                    <form onSubmit={handleActivateKey} className="space-y-3">
+                        <input type="text" className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:border-primary outline-none" placeholder="KAS-XXXX-XXXX" value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} />
+                        <button disabled={activating} className="w-full bg-primary text-white py-3 rounded-xl text-xs font-bold hover:bg-primary/90 transition-all disabled:opacity-50">{activating ? 'Memproses...' : 'Aktivasi Sekarang'}</button>
+                    </form>
+                </div>
+                <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <PlanCard name="Paket Bulanan" price="Hubungi Admin" features={['Akses Semua Fitur', 'Cabang Unlimited', 'Laporan & Analitik', 'Support Prioritas']} active={settings.plan_name === 'Premium' && Math.ceil((new Date(settings.expiry_date) - new Date()) / (1000 * 60 * 60 * 24)) <= 31} onUpgrade={() => handleUpgrade('Premium', 1)} duration={null} />
+                    <PlanCard name="Paket Tahunan" price="Hubungi Admin" features={['Hemat 30%!', 'Akses Semua Fitur', 'Cabang Unlimited', 'Laporan & Analitik', 'Support Prioritas']} active={settings.plan_name === 'Premium' && Math.ceil((new Date(settings.expiry_date) - new Date()) / (1000 * 60 * 60 * 24)) > 31} onUpgrade={() => handleUpgrade('Premium', 12)} duration={null} />
+                </div>
+            </div>
+        </section>
+      </>)}
+      </div>
 
-      {/* Modals */}
+      {/* Modals - outside tabs */}
       {showAddOutlet && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-dark/90 backdrop-blur-md">
             <div className="bg-white text-dark w-full max-w-md p-8 rounded-3xl shadow-2xl animate-in zoom-in">
