@@ -41,7 +41,18 @@ import {
   Receipt
 } from 'lucide-react';
 
+const TABS = [
+  { id: 'bisnis', label: 'Bisnis', icon: 'Store' },
+  { id: 'pembayaran', label: 'Pembayaran', icon: 'Banknote' },
+  { id: 'printer', label: 'Printer', icon: 'Printer' },
+  { id: 'pengguna', label: 'Pengguna', icon: 'Users' },
+  { id: 'langganan', label: 'Langganan', icon: 'Crown' },
+];
+
+const TAB_ICONS = { Store, Banknote, Printer, Users, Crown };
+
 const SettingsPage = () => {
+  const [activeTab, setActiveTab] = useState('bisnis');
   const [settings, setSettings] = useState({
     name: '', address: '', phone: '', tax_rate: 0, currency: 'IDR', bank_name: '', bank_account_name: '', bank_account_number: '', qris_enabled: 1, qris_image_url: '', auto_print: 0, logo_url: '', receipt_footer: 'Terima Kasih', receipt_paper_size: '58mm'
   });
@@ -270,12 +281,29 @@ const SettingsPage = () => {
   if (loading) return <div className="h-full flex items-center justify-center"><Loader2 className="animate-spin text-primary" size={40} /></div>;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-20 px-4">
-      <div className="flex items-center justify-between">
-        <div><h1 className="text-3xl font-bold">Pengaturan Bisnis</h1><p className="text-gray-500">Kelola cabang, karyawan, dan langganan</p></div>
+    <div className="max-w-4xl mx-auto pb-20 px-4">
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold">Pengaturan</h1>
+        <p className="text-gray-500 text-sm">Kelola bisnis, pembayaran, dan perangkat</p>
+      </div>
+
+      {/* Tab Navigation */}
+      <div className="flex gap-2 mb-8 overflow-x-auto pb-2 scrollbar-hide">
+        {TABS.map(tab => {
+          const Icon = TAB_ICONS[tab.icon];
+          return (
+            <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all ${
+              activeTab === tab.id ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-white/5 border border-white/10 text-gray-400 hover:bg-white/10'
+            }`}>
+              <Icon size={16} />{tab.label}
+            </button>
+          );
+        })}
       </div>
 
       <div className="space-y-8">
+      {/* ===== TAB: BISNIS ===== */}
+      {activeTab === 'bisnis' && (<>
         {/* Subscription Plans */}
         <section className="glass-card p-8 border-primary/20 bg-primary/5">
             <div className="flex items-center justify-between mb-6">
@@ -334,7 +362,6 @@ const SettingsPage = () => {
         </section>
 
         <form onSubmit={handleSubmit} className="space-y-8">
-        {/* Manajemen Outlet */}
         <section className="glass-card p-8 space-y-6">
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3"><Building2 className="text-accent" size={24} /><h2 className="text-xl font-bold">Manajemen Cabang (Outlet)</h2></div>
@@ -387,7 +414,13 @@ const SettingsPage = () => {
           </div>
         </section>
 
-        {/* Pengaturan Pembayaran */}
+        <div className="flex justify-end"><button type="submit" disabled={saving} className="premium-button bg-primary text-white px-12 py-4">{saving ? <Loader2 className="animate-spin" /> : <Save size={20} />} Simpan Perubahan</button></div>
+        </form>
+      </>)}
+
+      {/* ===== TAB: PEMBAYARAN ===== */}
+      {activeTab === 'pembayaran' && (<>
+        <form onSubmit={handleSubmit} className="space-y-8">
         <section className="glass-card p-8 space-y-6">
           <div className="flex items-center gap-3 mb-2"><Banknote className="text-green-400" size={24} /><h2 className="text-xl font-bold">Pengaturan Pembayaran</h2></div>
           <p className="text-sm text-gray-500 -mt-4">Kelola rekening transfer dan gambar QRIS toko Anda</p>
@@ -477,8 +510,13 @@ const SettingsPage = () => {
             </div>
           </div>
         </section>
+        <div className="flex justify-end"><button type="submit" disabled={saving} className="premium-button bg-primary text-white px-12 py-4">{saving ? <Loader2 className="animate-spin" /> : <Save size={20} />} Simpan Perubahan</button></div>
+        </form>
+      </>)}
 
-        {/* Kelola Printer & Struk */}
+      {/* ===== TAB: PRINTER ===== */}
+      {activeTab === 'printer' && (<>
+        <form onSubmit={handleSubmit} className="space-y-8">
         <section className="glass-card p-8 space-y-6">
           <div className="flex items-center gap-3 mb-2"><Printer className="text-blue-400" size={24} /><h2 className="text-xl font-bold">Kelola Printer & Struk</h2></div>
           <p className="text-sm text-gray-500 -mt-4">Atur tampilan struk dan pengaturan cetak</p>
@@ -608,10 +646,34 @@ const SettingsPage = () => {
             <Eye size={18} /> Preview Struk
           </button>
         </section>
+        <div className="flex justify-end"><button type="submit" disabled={saving} className="premium-button bg-primary text-white px-12 py-4">{saving ? <Loader2 className="animate-spin" /> : <Save size={20} />} Simpan Perubahan</button></div>
+        </form>
+      </>)}
 
-        <div className="flex justify-end"><button type="submit" disabled={saving} className="premium-button bg-primary text-white px-12 py-4">{saving ? <Loader2 className="animate-spin" /> : <Save size={20} />} Simpan Semua Perubahan</button></div>
-      </form>
-      </div>
+      {/* ===== TAB: PENGGUNA ===== */}
+      {activeTab === 'pengguna' && (<>
+        {/* Manajemen Karyawan - moved here */}
+        <section className="glass-card p-8 space-y-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3"><Users className="text-secondary" size={24} /><h2 className="text-xl font-bold">Karyawan Cabang Ini</h2></div>
+            <button type="button" onClick={() => setShowAddUser(true)} className="flex items-center gap-2 text-sm font-bold text-primary hover:bg-primary/10 px-4 py-2 rounded-xl transition-all"><UserPlus size={18} /> Tambah Staf</button>
+          </div>
+          <div className="grid grid-cols-1 gap-4">
+            {users.map(user => (
+              <div key={user.id} className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
+                <div className="flex items-center gap-4">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${user.role === 'owner' ? 'bg-primary/20 text-primary' : 'bg-secondary/20 text-secondary'}`}>{user.role === 'owner' ? <Shield size={20} /> : <User size={20} />}</div>
+                  <div><p className="font-bold">{user.name}</p><p className="text-xs text-gray-500">{user.email} • <span className="capitalize">{user.role}</span></p></div>
+                </div>
+                {user.role !== 'owner' && <button type="button" onClick={() => handleDeleteUser(user.id)} className="p-2 text-gray-500 hover:text-red-500 transition-all"><Trash2 size={18} /></button>}
+              </div>
+            ))}
+          </div>
+        </section>
+      </>)}
+
+      {/* ===== TAB: LANGGANAN ===== */}
+      {activeTab === 'langganan' && (<>
 
       {/* Modals */}
       {showAddOutlet && (
