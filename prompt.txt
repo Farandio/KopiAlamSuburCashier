@@ -1,0 +1,28 @@
+Act as a Senior Full-Stack Software Architect and SaaS Specialist. I want to build a Multi-Tenant Point of Sale (POS) system specifically for Cafe UMKM. 
+
+My Role: Developer & Service Provider (SaaS Owner).
+Target Client: Cafe Owners who need real-time monitoring of their cashiers via any device (Mobile/Tab/PC).
+
+Tech Stack:
+- Frontend: React.js with Vite (Focus on Responsive UI & PWA).
+- Backend: Node.js with Express/NestJS (Focus on Scalability & Multi-tenancy).
+- Database: SQL (PostgreSQL/MySQL) with a Shared Database, Isolated Schema/Row approach.
+- Authentication: JWT with Tenant Isolation.
+- Real-time: WebSockets (Socket.io) for owner dashboards.
+
+Project Requirements:
+1. Multi-Tenancy Logic: Every table (users, products, transactions, settings) must include a 'merchant_id' or 'tenant_id'.
+2. Subscription System: Implement a middleware to check 'subscription_status' and 'expiry_date' for every write-action request.
+3. Real-time Monitoring: When a cashier completes a transaction on a mobile/tablet, the Owner's dashboard must update instantly without page refresh.
+4. Role-Based Access Control (RBAC): Differentiate access between 'Owner' (Full Analytics) and 'Cashier' (Transaction only).
+5. Scalability: The web app must be accessible on unlimited devices simultaneously.
+
+Your Task:
+Please provide a comprehensive implementation guide, including:
+1. Optimized SQL Database Schema for Multi-Tenancy (include relations between tenants, users, products, and transactions).
+2. Backend Architecture: Detailed folder structure and a sample Express/Node.js middleware for tenant validation.
+3. Frontend Strategy: How to manage state for the cart and how to implement the real-time update using Socket.io in React.
+4. API Design: List of essential endpoints for Authentication, Inventory, and Transactions.
+5. Security Best Practices: How to ensure Merchant A cannot access Merchant B's data through API manipulation.
+
+Please explain everything in a professional, technical, and structured manner.

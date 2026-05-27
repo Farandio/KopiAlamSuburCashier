@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #8B4513;
+  --color-secondary: #D2B48C;
+  --color-accent: #E2725B;
+  --color-dark: #0F0F0F;
+  --color-glass: rgba(255, 255, 255, 0.03);
+  --color-glass-border: rgba(255, 255, 255, 0.08);
+}
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  body {
+    @apply bg-dark text-white font-sans antialiased;
+    background-image: 
+      radial-gradient(circle at 0% 0%, rgba(139, 69, 19, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 100% 100%, rgba(226, 114, 91, 0.05) 0%, transparent 50%);
+    background-attachment: fixed;
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+}
+
+@layer components {
+  .glass-card {
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1.5rem;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
+    .glass-card {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+  }
+
+  @media (hover: none), (pointer: coarse), (max-width: 1024px) {
+    .glass-card {
+      background-color: #171719;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+  }
+
+  .premium-button {
+    @apply px-6 py-3 rounded-2xl font-bold transition-all active:scale-95 flex items-center justify-center gap-2;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-white shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5;
+  }
+
+  .btn-ghost {
+    @apply bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-white/10 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-white/20;
+  }
+}
+
+/* Animations */
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Receipt Print Styles */
+@media print {
+  @page {
+    margin: 0;
+    size: auto;
+  }
+  body * { visibility: hidden !important; }
+  .hidden-receipt, .hidden-receipt * { visibility: visible !important; }
+  .hidden-receipt { 
+    position: absolute !important; 
+    left: 0 !important; 
+    right: 0 !important;
+    top: 0 !important; 
+    width: 58mm !important; /* Set width for thermal printer */
+    margin: 0 auto !important; /* Center on page for preview */
+    padding: 8mm 4mm !important;
+    background: white !important;
+    color: black !important;
+    display: block !important;
+    box-sizing: border-box;
+  }
+  .no-print { display: none !important; }
+  .receipt-content { 
+    font-family: 'Courier New', Courier, monospace; 
+    font-size: 13px; 
+    line-height: 1.4; 
+    width: 100%;
+  }
+  .receipt-logo-container { text-align: center; margin-bottom: 12px; }
+  .receipt-logo { max-height: 50px; max-width: 80%; object-fit: contain; filter: grayscale(1); }
+  .receipt-header { text-align: center; font-weight: bold; font-size: 16px; text-transform: uppercase; margin: 0 0 4px 0; }
+  .receipt-sub { text-align: center; font-size: 10px; margin: 1px 0; }
+  .receipt-divider { border-top: 1px dashed black; margin: 8px 0; }
+  .receipt-info p { margin: 2px 0; font-size: 11px; display: flex; justify-content: space-between; }
+  .item-name { font-weight: bold; margin: 6px 0 2px 0; font-size: 12px; }
+  .item-details { display: flex; justify-content: space-between; font-size: 11px; }
+  .total-row { display: flex; justify-content: space-between; margin: 5px 0; font-size: 13px; }
+  .receipt-footer { text-align: center; margin-top: 15px; font-size: 10px; white-space: pre-wrap; font-weight: bold; }
+}
+
+.hidden-receipt { display: none; }

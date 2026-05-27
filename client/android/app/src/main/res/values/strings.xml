@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kasir Kopi Alam Subur</string>
+    <string name="title_activity_main">Kasir Kopi Alam Subur</string>
+    <string name="package_name">id.kopialamsubur.pos</string>
+    <string name="custom_url_scheme">id.kopialamsubur.pos</string>
+</resources>
