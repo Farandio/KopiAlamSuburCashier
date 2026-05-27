@@ -13,7 +13,8 @@ import {
   Printer,
   Tag,
   Percent,
-  X as XIcon
+  X as XIcon,
+  UserCircle
 } from 'lucide-react';
 import transactionService from '../services/transactionService';
 import productService from '../services/productService';
@@ -24,6 +25,7 @@ import audioService from '../services/audioService';
 import Skeleton from '../components/Skeleton';
 import shiftService from '../services/shiftService';
 import discountService from '../services/discountService';
+import customerService from '../services/customerService';
 import { Lock, Unlock, Store } from 'lucide-react';
 
 const ProductCard = React.memo(({ product, onAdd }) => {
@@ -116,6 +118,11 @@ const CashierPOS = () => {
   const [selectedDiscount, setSelectedDiscount] = useState(null);
   const [showDiscountPicker, setShowDiscountPicker] = useState(false);
 
+  // Customer
+  const [availableCustomers, setAvailableCustomers] = useState([]);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [showCustomerPicker, setShowCustomerPicker] = useState(false);
+
   const subtotal = useMemo(() => {
     return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   }, [items]);
@@ -133,6 +140,7 @@ const CashierPOS = () => {
     fetchSettings();
     checkShift();
     fetchDiscounts();
+    fetchCustomers();
   }, []);
 
   const checkShift = async () => {
@@ -213,6 +221,10 @@ const CashierPOS = () => {
     try { const data = await discountService.getActiveDiscounts(); setAvailableDiscounts(data); } catch(e) { setAvailableDiscounts([]); }
   };
 
+  const fetchCustomers = async () => {
+    try { const data = await customerService.getActiveCustomers(); setAvailableCustomers(data); } catch(e) { setAvailableCustomers([]); }
+  };
+
   const handlePrint = () => {
     window.print();
   };
@@ -249,13 +261,18 @@ const CashierPOS = () => {
         total_amount: total,
         payment_method: paymentMethod,
         discount_name: selectedDiscount?.name || null,
-        discount_amount: discountAmount || 0
+        discount_amount: discountAmount || 0,
+        customer_id: selectedCustomer?.id || null,
+        customer_name: selectedCustomer?.name || null,
+        customer_phone: selectedCustomer?.phone || null
       });
       
       const newTx = response.transaction;
-      // Attach discount info for receipt display
+      // Attach metadata for receipt display
       newTx._discount_name = selectedDiscount?.name || null;
       newTx._discount_amount = discountAmount || 0;
+      newTx._customer_name = selectedCustomer?.name || null;
+      newTx._customer_phone = selectedCustomer?.phone || null;
       newTx._subtotal = subtotal;
       newTx._tax = tax;
       setLastCompletedTx(newTx);
@@ -274,6 +291,7 @@ const CashierPOS = () => {
       setPaymentMethod('cash');
       setCashReceived('');
       setSelectedDiscount(null);
+      setSelectedCustomer(null);
     } catch (err) {
       audioService.playError();
       try { await Haptics.notification({ type: 'ERROR' }); } catch(e) {}

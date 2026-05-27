@@ -121,6 +121,7 @@ const SettingsPage = () => {
     fetchUsers();
     fetchOutlets();
     fetchDiscounts();
+    fetchCustomers();
   }, []);
 
   const handleActivateKey = async (e) => {
@@ -194,6 +195,44 @@ const SettingsPage = () => {
 
   const handleToggleDiscount = async (disc) => {
     try { await discountService.updateDiscount(disc.id, { is_active: !disc.is_active }); fetchDiscounts(); } catch(e) { alert('Gagal mengubah status'); }
+  };
+
+  const handleAddCustomer = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingCustomer) {
+        await customerService.updateCustomer(editingCustomer.id, newCustomer);
+      } else {
+        await customerService.addCustomer(newCustomer);
+      }
+      setShowAddCustomer(false);
+      setNewCustomer({ name: '', phone: '', email: '', address: '', city: '', birth_date: '', gender: '', customer_type: 'Regular', notes: '', is_active: true });
+      setEditingCustomer(null);
+      fetchCustomers();
+      setShowSuccess(true);
+    } catch (err) {
+      alert(err.message || 'Gagal menyimpan pelanggan');
+    }
+  };
+
+  const toggleCustomerActive = async (id, currentStatus) => {
+    try {
+      await customerService.updateCustomer(id, { is_active: !currentStatus });
+      fetchCustomers();
+    } catch (err) {
+      alert('Gagal mengubah status pelanggan');
+    }
+  };
+
+  const handleDeleteCustomer = async (id) => {
+    if (!window.confirm('Hapus pelanggan ini?')) return;
+    try { 
+        await customerService.deleteCustomer(id); 
+        fetchCustomers(); 
+        setShowSuccess(true);
+    } catch (err) { 
+        alert('Gagal menghapus pelanggan'); 
+    }
   };
 
   const handleAddUser = async (e) => {
@@ -649,6 +688,52 @@ const SettingsPage = () => {
         </section>
       </>)}
 
+      {/* ===== TAB: PELANGGAN ===== */}
+      {activeTab === 'pelanggan' && (<>
+        <section className="glass-card p-8 space-y-6">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-3"><UserCircle className="text-blue-400" size={24} /><h2 className="text-xl font-bold">Kelola Pelanggan</h2></div>
+            <button type="button" onClick={() => { setEditingCustomer(null); setNewCustomer({ name: '', phone: '', email: '', address: '', city: '', birth_date: '', gender: '', customer_type: 'Regular', notes: '', is_active: true }); setShowAddCustomer(true); }} className="flex items-center gap-2 text-sm font-bold text-primary hover:bg-primary/10 px-4 py-2 rounded-xl transition-all"><Plus size={18} /> Tambah Pelanggan</button>
+          </div>
+          <p className="text-sm text-gray-500 -mt-4">Pusat data pelanggan dan keanggotaan (membership)</p>
+
+          {customers.length === 0 ? (
+            <div className="text-center py-10 bg-white/5 rounded-2xl border border-dashed border-white/10">
+              <UserCircle size={48} className="mx-auto text-gray-500 mb-3 opacity-30" />
+              <p className="text-gray-400 font-bold">Belum ada pelanggan terdaftar</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4">
+              {customers.map((c, i) => (
+                <div key={i} className="flex flex-col md:flex-row md:items-center justify-between p-4 bg-white/5 border border-white/10 rounded-2xl hover:border-blue-500/30 transition-all gap-4">
+                  <div className="flex items-start gap-4">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${c.customer_type === 'VIP' ? 'bg-amber-500/10 text-amber-500' : 'bg-blue-500/10 text-blue-400'}`}>
+                      {c.customer_type === 'VIP' ? <Crown size={20} /> : <User size={20} />}
+                    </div>
+                    <div>
+                      <h4 className="font-bold">{c.name}</h4>
+                      <p className="text-sm text-gray-500 mt-0.5">{c.phone || '-'}</p>
+                      <div className="flex gap-2 mt-2">
+                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${c.customer_type === 'VIP' ? 'bg-amber-500/10 text-amber-500' : 'bg-white/10 text-gray-300'}`}>{c.customer_type}</span>
+                        {c.city && <span className="px-2 py-0.5 rounded-md bg-white/10 text-gray-300 text-[10px] font-bold flex items-center gap-1"><MapPin size={10} />{c.city}</span>}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <button onClick={() => toggleCustomerActive(c.id, c.is_active)} className="flex items-center gap-2">
+                      {c.is_active ? <ToggleRight size={32} className="text-green-500" /> : <ToggleLeft size={32} className="text-gray-500" />}
+                      <span className={`text-xs font-bold ${c.is_active ? 'text-green-500' : 'text-gray-500'}`}>{c.is_active ? 'Aktif' : 'Nonaktif'}</span>
+                    </button>
+                    <button onClick={() => { setEditingCustomer(c); setNewCustomer(c); setShowAddCustomer(true); }} className="p-2 bg-white/5 text-blue-400 hover:bg-blue-500/20 rounded-xl transition-all"><Edit2 size={16} /></button>
+                    <button onClick={() => handleDeleteCustomer(c.id)} className="p-2 bg-white/5 text-red-400 hover:bg-red-500/20 rounded-xl transition-all"><Trash2 size={16} /></button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </>)}
+
       {/* ===== TAB: DISKON ===== */}
       {activeTab === 'diskon' && (<>
         <section className="glass-card p-8 space-y-6">
@@ -781,6 +866,84 @@ const SettingsPage = () => {
                     </button>
                 </form>
             </div>
+        </div>
+      )}
+
+      {/* Tambah Pelanggan Modal */}
+      {showAddCustomer && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-dark/90 backdrop-blur-md">
+          <div className="bg-white text-gray-900 w-full max-w-md p-6 rounded-3xl shadow-2xl animate-in zoom-in max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-xl font-bold">{editingCustomer ? 'Edit Pelanggan' : 'Tambah Pelanggan'}</h3>
+              <button onClick={() => setShowAddCustomer(false)}><X size={24} /></button>
+            </div>
+            <form onSubmit={handleAddCustomer} className="space-y-4">
+              <div className="space-y-4">
+                <h4 className="text-sm font-bold border-b pb-2">Informasi Dasar</h4>
+                <div>
+                  <label className="text-xs font-bold text-gray-400 uppercase">Nama Lengkap *</label>
+                  <input required type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" placeholder="Masukkan nama lengkap" value={newCustomer.name} onChange={(e) => setNewCustomer({...newCustomer, name: e.target.value})} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-400 uppercase">Nomor Telepon *</label>
+                  <input required type="tel" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" placeholder="Masukkan nomor telepon" value={newCustomer.phone} onChange={(e) => setNewCustomer({...newCustomer, phone: e.target.value})} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-400 uppercase">Email</label>
+                  <input type="email" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" placeholder="Masukkan email (opsional)" value={newCustomer.email} onChange={(e) => setNewCustomer({...newCustomer, email: e.target.value})} />
+                </div>
+              </div>
+
+              <div className="space-y-4 pt-2">
+                <h4 className="text-sm font-bold border-b pb-2">Detail Pelanggan</h4>
+                <div>
+                  <label className="text-xs font-bold text-gray-400 uppercase">Alamat</label>
+                  <input type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" placeholder="Masukkan alamat (opsional)" value={newCustomer.address} onChange={(e) => setNewCustomer({...newCustomer, address: e.target.value})} />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-bold text-gray-400 uppercase">Kota</label>
+                    <input type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" placeholder="Kota" value={newCustomer.city} onChange={(e) => setNewCustomer({...newCustomer, city: e.target.value})} />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-gray-400 uppercase">Tanggal Lahir</label>
+                    <input type="date" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" value={newCustomer.birth_date} onChange={(e) => setNewCustomer({...newCustomer, birth_date: e.target.value})} />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-400 uppercase">Jenis Kelamin</label>
+                  <div className="flex gap-4 mt-2">
+                    <label className="flex items-center gap-2 text-sm"><input type="radio" name="gender" value="Laki-laki" checked={newCustomer.gender === 'Laki-laki'} onChange={(e) => setNewCustomer({...newCustomer, gender: e.target.value})} /> Laki-laki</label>
+                    <label className="flex items-center gap-2 text-sm"><input type="radio" name="gender" value="Perempuan" checked={newCustomer.gender === 'Perempuan'} onChange={(e) => setNewCustomer({...newCustomer, gender: e.target.value})} /> Perempuan</label>
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-400 uppercase">Tipe Pelanggan</label>
+                  <select className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 outline-none" value={newCustomer.customer_type} onChange={(e) => setNewCustomer({...newCustomer, customer_type: e.target.value})}>
+                    <option value="Regular">Regular</option>
+                    <option value="VIP">VIP</option>
+                    <option value="Grosir">Grosir</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-400 uppercase">Catatan</label>
+                  <textarea className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 min-h-[80px]" placeholder="Catatan tambahan (opsional)" value={newCustomer.notes} onChange={(e) => setNewCustomer({...newCustomer, notes: e.target.value})}></textarea>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between bg-gray-50 p-4 rounded-xl border mt-4">
+                <span className="font-bold text-sm">Status Aktif</span>
+                <div onClick={() => setNewCustomer({...newCustomer, is_active: !newCustomer.is_active})} className={`w-12 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${newCustomer.is_active ? 'bg-green-500' : 'bg-gray-300'}`}>
+                  <div className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${newCustomer.is_active ? 'translate-x-6' : ''}`}></div>
+                </div>
+              </div>
+
+              <div className="flex gap-3 mt-6 pt-4 border-t">
+                <button type="button" onClick={() => setShowAddCustomer(false)} className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-all">Batal</button>
+                <button type="submit" className="flex-1 py-4 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl transition-all shadow-xl shadow-green-500/20">Simpan</button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
