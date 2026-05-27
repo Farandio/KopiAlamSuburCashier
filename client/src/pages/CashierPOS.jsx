@@ -274,7 +274,6 @@ const CashierPOS = () => {
       setPaymentMethod('cash');
       setCashReceived('');
       setSelectedDiscount(null);
-      setTimeout(() => setShowSuccess(false), 5000);
     } catch (err) {
       audioService.playError();
       try { await Haptics.notification({ type: 'ERROR' }); } catch(e) {}
@@ -296,7 +295,7 @@ const CashierPOS = () => {
   if (!activeShift) {
     return (
       <div className="h-[calc(100vh-140px)] flex items-center justify-center p-6">
-        <div className="glass-card p-10 max-w-md w-full shadow-[0_0_80px_rgba(139,69,19,0.15)] animate-slide-up">
+        <div className="glass-card bg-[var(--bg-surface-solid)] p-10 max-w-md w-full shadow-[0_0_80px_rgba(139,69,19,0.15)] animate-slide-up">
           <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-6">
             <Store size={32} />
           </div>
@@ -639,7 +638,7 @@ const CashierPOS = () => {
       {/* Discount Picker Modal */}
       {showDiscountPicker && (
         <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-6 bg-dark/80 backdrop-blur-md animate-in fade-in duration-200 no-print" onClick={() => setShowDiscountPicker(false)}>
-          <div className="glass-card w-full max-w-sm rounded-t-3xl md:rounded-3xl p-6 animate-in slide-in-from-bottom-4 duration-300" onClick={e => e.stopPropagation()}>
+          <div className="glass-card bg-[var(--bg-surface-solid)] w-full max-w-sm rounded-t-3xl md:rounded-3xl p-6 animate-in slide-in-from-bottom-4 duration-300" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2"><Tag size={20} className="text-purple-400" /><h3 className="font-bold text-lg">Pilih Diskon</h3></div>
               <button onClick={() => setShowDiscountPicker(false)} className="p-1.5 text-gray-500 hover:text-white"><XIcon size={20} /></button>
@@ -683,7 +682,7 @@ const CashierPOS = () => {
             <div className="space-y-3">
                 <button 
                     onClick={handlePrint}
-                    className="w-full bg-white text-dark py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-gray-200 transition-all"
+                    className="w-full bg-white text-gray-900 py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-gray-200 transition-all"
                 >
                     <Printer size={20} />
                     Cetak Struk
@@ -784,7 +783,7 @@ const CashierPOS = () => {
       {/* Tutup Shift Modal */}
       {showCloseShiftModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-dark/80 backdrop-blur-md animate-in fade-in duration-300 no-print">
-          <div className="glass-card p-10 max-w-md w-full shadow-[0_0_100px_rgba(239,68,68,0.15)] animate-in zoom-in duration-300">
+          <div className="glass-card bg-[var(--bg-surface-solid)] p-10 max-w-md w-full shadow-[0_0_100px_rgba(239,68,68,0.15)] animate-in zoom-in duration-300">
             <div className="w-16 h-16 bg-red-500/10 text-red-400 rounded-2xl flex items-center justify-center mb-6">
               <Lock size={32} />
             </div>
