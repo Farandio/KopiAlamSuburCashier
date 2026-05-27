@@ -603,6 +603,23 @@ const CashierPOS = () => {
             )}
 
             <div className="space-y-3 mb-8">
+              {/* Customer Selection */}
+              <div className="flex justify-between items-center py-2 border-b border-white/5 border-dashed mb-2">
+                <span className="text-gray-400">Pelanggan</span>
+                {selectedCustomer ? (
+                  <button onClick={() => setShowCustomerPicker(true)} className="flex items-center gap-2 bg-blue-500/10 text-blue-400 px-3 py-1.5 rounded-lg hover:bg-blue-500/20 transition-all group">
+                    <UserCircle size={16} />
+                    <span className="text-sm font-bold truncate max-w-[100px]">{selectedCustomer.name}</span>
+                    <button onClick={(e) => { e.stopPropagation(); setSelectedCustomer(null); }} className="ml-1 opacity-50 hover:opacity-100 hover:text-white"><XIcon size={14} /></button>
+                  </button>
+                ) : (
+                  <button onClick={() => setShowCustomerPicker(true)} className="flex items-center gap-2 bg-white/5 text-gray-300 px-3 py-1.5 rounded-lg hover:bg-white/10 transition-all text-sm font-bold">
+                    <Plus size={16} /> Pilih
+                  </button>
+                )}
+              </div>
+
+              {/* Subtotal & Tax */}
               <div className="flex justify-between text-gray-400">
                 <span>Subtotal</span>
                 <span>Rp {subtotal.toLocaleString()}</span>
@@ -650,6 +667,38 @@ const CashierPOS = () => {
           </div>
           <span className="font-bold text-xl">Rp {total.toLocaleString()}</span>
         </button>
+      )}
+
+      {/* Customer Picker Modal */}
+      {showCustomerPicker && (
+        <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-6 bg-dark/80 backdrop-blur-md animate-in fade-in duration-200 no-print" onClick={() => setShowCustomerPicker(false)}>
+          <div className="glass-card bg-[var(--bg-surface-solid)] w-full max-w-sm rounded-t-3xl md:rounded-3xl p-6 animate-in slide-in-from-bottom-4 duration-300" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-5">
+              <div className="flex items-center gap-2"><UserCircle size={20} className="text-blue-400" /><h3 className="font-bold text-lg">Pilih Pelanggan</h3></div>
+              <button onClick={() => setShowCustomerPicker(false)} className="p-1.5 text-gray-500 hover:text-gray-900"><XIcon size={20} /></button>
+            </div>
+            <div className="space-y-2 max-h-[50vh] overflow-y-auto">
+              {availableCustomers.map(cust => (
+                <button key={cust.id} onClick={() => { setSelectedCustomer(cust); setShowCustomerPicker(false); audioService.playPop(); }} className="w-full flex items-center gap-4 p-4 bg-white/5 hover:bg-blue-500/10 border border-white/10 hover:border-blue-500/20 rounded-xl transition-all text-left group">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${cust.customer_type === 'VIP' ? 'bg-amber-500/10 text-amber-500' : 'bg-blue-500/10 text-blue-400'}`}>
+                    <UserCircle size={20} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-sm truncate">{cust.name}</p>
+                    <p className="text-xs text-gray-500 truncate">{cust.phone || cust.email || 'Tidak ada kontak'}</p>
+                  </div>
+                  <ChevronRight size={16} className="text-gray-500 group-hover:text-blue-400 transition-colors" />
+                </button>
+              ))}
+              {availableCustomers.length === 0 && (
+                <div className="text-center py-8">
+                  <p className="text-gray-500 text-sm">Belum ada pelanggan.</p>
+                  <p className="text-xs text-gray-600 mt-1">Tambahkan di menu Pengaturan.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Success Modal */}
@@ -735,6 +784,9 @@ const CashierPOS = () => {
                       <p><span>ID Transaksi:</span> <span>#{lastCompletedTx.id}</span></p>
                       <p><span>Waktu:</span> <span>{new Date(lastCompletedTx.created_at).toLocaleString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span></p>
                       <p><span>Kasir:</span> <span>{lastCompletedTx.user_name || 'Staff'}</span></p>
+                      {lastCompletedTx._customer_name && (
+                        <p><span>Pelanggan:</span> <span>{lastCompletedTx._customer_name}</span></p>
+                      )}
                   </div>
                   
                   <div className="receipt-divider"></div>
