@@ -3,6 +3,7 @@ import tenantService from '../services/tenantService';
 import userService from '../services/userService';
 import outletService from '../services/outletService';
 import printerService from '../services/printerService';
+import discountService from '../services/discountService';
 import { 
   Store, 
   MapPin, 
@@ -38,7 +39,9 @@ import {
   Usb,
   Unplug,
   TestTube,
-  Receipt
+  Receipt,
+  Percent,
+  Tag
 } from 'lucide-react';
 
 const TABS = [
@@ -46,10 +49,11 @@ const TABS = [
   { id: 'pembayaran', label: 'Pembayaran', icon: 'Banknote' },
   { id: 'printer', label: 'Printer', icon: 'Printer' },
   { id: 'pengguna', label: 'Pengguna', icon: 'Users' },
+  { id: 'diskon', label: 'Diskon', icon: 'Tag' },
   { id: 'langganan', label: 'Langganan', icon: 'Crown' },
 ];
 
-const TAB_ICONS = { Store, Banknote, Printer, Users, Crown };
+const TAB_ICONS = { Store, Banknote, Printer, Users, Crown, Tag };
 
 const SettingsPage = () => {
   const [activeTab, setActiveTab] = useState('bisnis');
@@ -93,6 +97,12 @@ const SettingsPage = () => {
     return unsub;
   }, []);
 
+  // Discounts
+  const [discounts, setDiscounts] = useState([]);
+  const [showAddDiscount, setShowAddDiscount] = useState(false);
+  const [newDiscount, setNewDiscount] = useState({ name: '', type: 'percentage', value: '', is_active: true });
+  const [editingDiscount, setEditingDiscount] = useState(null);
+
   // Subscription
   const [licenseKey, setLicenseKey] = useState('');
   const [activating, setActivating] = useState(false);
@@ -101,6 +111,7 @@ const SettingsPage = () => {
     fetchSettings();
     fetchUsers();
     fetchOutlets();
+    fetchDiscounts();
   }, []);
 
   const handleActivateKey = async (e) => {
@@ -140,6 +151,36 @@ const SettingsPage = () => {
     } catch (err) {
       setOutlets([]);
     } 
+  };
+
+  const fetchDiscounts = async () => {
+    try { const data = await discountService.getDiscounts(); setDiscounts(data); } catch(e) { setDiscounts([]); }
+  };
+
+  const handleAddDiscount = async (e) => {
+    e.preventDefault();
+    try {
+      const payload = { ...newDiscount, value: parseFloat(newDiscount.value) };
+      if (editingDiscount) {
+        await discountService.updateDiscount(editingDiscount.id, payload);
+      } else {
+        await discountService.addDiscount(payload);
+      }
+      setNewDiscount({ name: '', type: 'percentage', value: '', is_active: true });
+      setShowAddDiscount(false);
+      setEditingDiscount(null);
+      fetchDiscounts();
+      setShowSuccess(true); setTimeout(() => setShowSuccess(false), 3000);
+    } catch (err) { alert('Gagal menyimpan diskon: ' + (err.message || '')); }
+  };
+
+  const handleDeleteDiscount = async (id) => {
+    if (!window.confirm('Hapus diskon ini?')) return;
+    try { await discountService.deleteDiscount(id); fetchDiscounts(); } catch(e) { alert('Gagal menghapus diskon'); }
+  };
+
+  const handleToggleDiscount = async (disc) => {
+    try { await discountService.updateDiscount(disc.id, { is_active: !disc.is_active }); fetchDiscounts(); } catch(e) { alert('Gagal mengubah status'); }
   };
 
   const handleAddUser = async (e) => {
@@ -592,6 +633,55 @@ const SettingsPage = () => {
               </div>
             ))}
           </div>
+        </section>
+      </>)}
+
+      {/* ===== TAB: DISKON ===== */}
+      {activeTab === 'diskon' && (<>
+        <section className="glass-card p-8 space-y-6">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-3"><Tag className="text-purple-400" size={24} /><h2 className="text-xl font-bold">Kelola Diskon</h2></div>
+            <button type="button" onClick={() => { setEditingDiscount(null); setNewDiscount({ name: '', type: 'percentage', value: '', is_active: true }); setShowAddDiscount(true); }} className="flex items-center gap-2 text-sm font-bold text-primary hover:bg-primary/10 px-4 py-2 rounded-xl transition-all"><Plus size={18} /> Tambah Diskon</button>
+          </div>
+          <p className="text-sm text-gray-500 -mt-4">Buat diskon yang bisa digunakan kasir saat checkout</p>
+
+          {discounts.length === 0 ? (
+            <div className="py-16 text-center">
+              <Percent size={48} className="text-gray-500/30 mx-auto mb-4" />
+              <p className="text-gray-500 font-bold">Belum ada diskon</p>
+              <p className="text-xs text-gray-500/70">Tambahkan diskon untuk mulai menggunakan</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {discounts.map(disc => (
+                <div key={disc.id} className={`p-5 rounded-2xl border flex items-center justify-between transition-all ${
+                  disc.is_active ? 'bg-white/5 border-white/10' : 'bg-white/[0.02] border-white/5 opacity-60'
+                }`}>
+                  <div className="flex items-center gap-4">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-black text-lg ${
+                      disc.type === 'percentage' ? 'bg-purple-500/10 text-purple-400' : 'bg-green-500/10 text-green-400'
+                    }`}>
+                      {disc.type === 'percentage' ? <Percent size={20} /> : 'Rp'}
+                    </div>
+                    <div>
+                      <p className="font-bold">{disc.name}</p>
+                      <p className="text-xs text-gray-500">
+                        {disc.type === 'percentage' ? `${disc.value}%` : `Rp ${Number(disc.value).toLocaleString()}`}
+                        {disc.is_active ? <span className="ml-2 text-green-400">• Aktif</span> : <span className="ml-2 text-gray-500">• Nonaktif</span>}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => handleToggleDiscount(disc)} className="transition-all">
+                      {disc.is_active ? <ToggleRight size={32} className="text-primary" /> : <ToggleLeft size={32} className="text-gray-500" />}
+                    </button>
+                    <button type="button" onClick={() => { setEditingDiscount(disc); setNewDiscount({ name: disc.name, type: disc.type, value: disc.value.toString(), is_active: disc.is_active }); setShowAddDiscount(true); }} className="p-2 text-gray-500 hover:text-white transition-all"><Edit2 size={16} /></button>
+                    <button type="button" onClick={() => handleDeleteDiscount(disc.id)} className="p-2 text-gray-500 hover:text-red-500 transition-all"><Trash2 size={16} /></button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       </>)}
 
