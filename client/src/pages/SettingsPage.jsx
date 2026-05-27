@@ -718,7 +718,7 @@ const SettingsPage = () => {
       {/* Tambah/Edit Diskon Modal */}
       {showAddDiscount && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-dark/90 backdrop-blur-md">
-          <div className="bg-white text-dark w-full max-w-md p-8 rounded-3xl shadow-2xl animate-in zoom-in">
+          <div className="bg-white text-gray-900 w-full max-w-md p-8 rounded-3xl shadow-2xl animate-in zoom-in">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-bold">{editingDiscount ? 'Edit Diskon' : 'Tambah Diskon'}</h3>
               <button onClick={() => setShowAddDiscount(false)}><X size={24} /></button>
@@ -757,7 +757,7 @@ const SettingsPage = () => {
       )}
       {showAddOutlet && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-dark/90 backdrop-blur-md">
-            <div className="bg-white text-dark w-full max-w-md p-8 rounded-3xl shadow-2xl animate-in zoom-in">
+            <div className="bg-white text-gray-900 w-full max-w-md p-8 rounded-3xl shadow-2xl animate-in zoom-in">
                 <div className="flex justify-between items-center mb-6"><h3 className="text-xl font-bold">{editingOutlet ? 'Edit Cabang' : 'Tambah Cabang Baru'}</h3><button onClick={() => setShowAddOutlet(false)}><X size={24} /></button></div>
                 <form onSubmit={handleAddOutlet} className="space-y-4">
                     <div><label className="text-xs font-bold text-gray-400 uppercase">Nama Cabang</label><input required type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1 focus:ring-2 focus:ring-primary/20 outline-none" value={newOutlet.name} onChange={(e) => setNewOutlet({...newOutlet, name: e.target.value})} /></div>
@@ -773,7 +773,7 @@ const SettingsPage = () => {
 
       {showAddUser && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-dark/90 backdrop-blur-md">
-          <div className="bg-white text-dark w-full max-w-md p-8 rounded-3xl shadow-2xl animate-in zoom-in">
+          <div className="bg-white text-gray-900 w-full max-w-md p-8 rounded-3xl shadow-2xl animate-in zoom-in">
             <div className="flex justify-between items-center mb-6"><h3 className="text-xl font-bold">Tambah Karyawan</h3><button onClick={() => setShowAddUser(false)}><X size={24} /></button></div>
             <form onSubmit={handleAddUser} className="space-y-4">
               <div><label className="text-xs font-bold text-gray-400 uppercase">Nama Lengkap</label><input required type="text" className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" value={newUser.name} onChange={(e) => setNewUser({...newUser, name: e.target.value})} /></div>

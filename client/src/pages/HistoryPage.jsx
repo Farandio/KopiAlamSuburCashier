@@ -243,7 +243,7 @@ const HistoryPage = () => {
 
       {selectedTx && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-dark/80 backdrop-blur-md">
-          <div className="bg-white text-dark w-full max-w-md p-8 rounded-3xl shadow-2xl relative animate-in zoom-in duration-300">
+          <div className="bg-white text-gray-900 w-full max-w-md p-8 rounded-3xl shadow-2xl relative animate-in zoom-in duration-300">
             <button onClick={() => setSelectedTx(null)} className="absolute top-6 right-6 text-gray-400"><X size={24} /></button>
             <div className="text-center mb-8">
               <h2 className="text-2xl font-black text-primary uppercase leading-tight">{tenantSettings?.name || 'Kopi Alam Subur'}</h2>
