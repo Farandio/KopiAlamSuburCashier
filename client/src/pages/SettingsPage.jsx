@@ -808,7 +808,9 @@ const SettingsPage = () => {
                 <div><p className="font-bold text-[11px]">Matcha Latte</p><div className="flex justify-between text-[10px]"><span>1 x 22.000</span><span>22.000</span></div></div>
               </div>
               <div className="border-t border-dashed border-gray-300 my-3"></div>
-              <div className="flex justify-between font-bold text-sm"><span>TOTAL</span><span>Rp 58.000</span></div>
+              <div className="flex justify-between text-[10px]"><span>Subtotal</span><span>58.000</span></div>
+              <div className="flex justify-between text-[10px]" style={{color:'#a855f7'}}><span>Diskon (Akhir Tahun 10%)</span><span>-5.800</span></div>
+              <div className="flex justify-between font-bold text-sm"><span>TOTAL</span><span>Rp 52.200</span></div>
               <div className="flex justify-between text-[10px]"><span>Metode</span><span>Cash</span></div>
               <div className="flex justify-between text-[10px]"><span>Bayar</span><span>100.000</span></div>
               <div className="flex justify-between text-[10px]"><span>Kembali</span><span>42.000</span></div>

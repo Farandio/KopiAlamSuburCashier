@@ -253,6 +253,11 @@ const CashierPOS = () => {
       });
       
       const newTx = response.transaction;
+      // Attach discount info for receipt display
+      newTx._discount_name = selectedDiscount?.name || null;
+      newTx._discount_amount = discountAmount || 0;
+      newTx._subtotal = subtotal;
+      newTx._tax = tax;
       setLastCompletedTx(newTx);
       setShowSuccess(true);
       
@@ -732,6 +737,22 @@ const CashierPOS = () => {
                   <div className="receipt-divider"></div>
                   
                   <div className="receipt-totals">
+                      <div className="total-row text-sm">
+                          <span>Subtotal</span>
+                          <span>Rp {(lastCompletedTx._subtotal || lastCompletedTx.total_amount).toLocaleString()}</span>
+                      </div>
+                      {(lastCompletedTx._tax > 0) && (
+                        <div className="total-row text-sm">
+                          <span>Pajak</span>
+                          <span>Rp {lastCompletedTx._tax.toLocaleString()}</span>
+                        </div>
+                      )}
+                      {lastCompletedTx._discount_amount > 0 && (
+                        <div className="total-row text-sm" style={{color: '#a855f7'}}>
+                          <span>Diskon ({lastCompletedTx._discount_name})</span>
+                          <span>-Rp {lastCompletedTx._discount_amount.toLocaleString()}</span>
+                        </div>
+                      )}
                       <div className="total-row font-bold">
                           <span>TOTAL</span>
                           <span>Rp {lastCompletedTx.total_amount.toLocaleString()}</span>
