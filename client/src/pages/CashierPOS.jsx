@@ -10,7 +10,10 @@ import {
   Search,
   ChevronRight,
   Coffee,
-  Printer
+  Printer,
+  Tag,
+  Percent,
+  X as XIcon
 } from 'lucide-react';
 import transactionService from '../services/transactionService';
 import productService from '../services/productService';
@@ -20,6 +23,7 @@ import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import audioService from '../services/audioService';
 import Skeleton from '../components/Skeleton';
 import shiftService from '../services/shiftService';
+import discountService from '../services/discountService';
 import { Lock, Unlock, Store } from 'lucide-react';
 
 const ProductCard = React.memo(({ product, onAdd }) => {
@@ -107,17 +111,28 @@ const CashierPOS = () => {
   // QRIS Simulation States
   const [qrisStatus, setQrisStatus] = useState('waiting');
 
+  // Discount
+  const [availableDiscounts, setAvailableDiscounts] = useState([]);
+  const [selectedDiscount, setSelectedDiscount] = useState(null);
+  const [showDiscountPicker, setShowDiscountPicker] = useState(false);
+
   const subtotal = useMemo(() => {
     return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   }, [items]);
 
   const tax = subtotal * ((tenantSettings?.tax_rate || 0) / 100);
-  const total = subtotal + tax;
+  const discountAmount = useMemo(() => {
+    if (!selectedDiscount) return 0;
+    if (selectedDiscount.type === 'percentage') return Math.round(subtotal * selectedDiscount.value / 100);
+    return Math.min(selectedDiscount.value, subtotal);
+  }, [selectedDiscount, subtotal]);
+  const total = subtotal + tax - discountAmount;
 
   useEffect(() => {
     fetchData();
     fetchSettings();
     checkShift();
+    fetchDiscounts();
   }, []);
 
   const checkShift = async () => {
@@ -194,6 +209,10 @@ const CashierPOS = () => {
     }
   };
 
+  const fetchDiscounts = async () => {
+    try { const data = await discountService.getActiveDiscounts(); setAvailableDiscounts(data); } catch(e) { setAvailableDiscounts([]); }
+  };
+
   const handlePrint = () => {
     window.print();
   };
@@ -228,7 +247,9 @@ const CashierPOS = () => {
       const response = await transactionService.createTransaction({
         items,
         total_amount: total,
-        payment_method: paymentMethod
+        payment_method: paymentMethod,
+        discount_name: selectedDiscount?.name || null,
+        discount_amount: discountAmount || 0
       });
       
       const newTx = response.transaction;
@@ -247,6 +268,7 @@ const CashierPOS = () => {
       setIsCartOpen(false);
       setPaymentMethod('cash');
       setCashReceived('');
+      setSelectedDiscount(null);
       setTimeout(() => setShowSuccess(false), 5000);
     } catch (err) {
       audioService.playError();
@@ -530,6 +552,34 @@ const CashierPOS = () => {
                 </div>
             )}
 
+            {/* Discount Picker */}
+            {items.length > 0 && (
+              <div className="mb-6">
+                {selectedDiscount ? (
+                  <div className="flex items-center justify-between p-3 bg-purple-500/10 border border-purple-500/20 rounded-xl animate-in slide-in-from-top-2 duration-200">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                        {selectedDiscount.type === 'percentage' ? <Percent size={14} className="text-purple-400" /> : <Tag size={14} className="text-purple-400" />}
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-purple-400">{selectedDiscount.name}</p>
+                        <p className="text-[10px] text-purple-400/70">
+                          {selectedDiscount.type === 'percentage' ? `${selectedDiscount.value}%` : `Rp ${Number(selectedDiscount.value).toLocaleString()}`} → -Rp {discountAmount.toLocaleString()}
+                        </p>
+                      </div>
+                    </div>
+                    <button type="button" onClick={() => setSelectedDiscount(null)} className="p-1.5 text-purple-400 hover:bg-purple-500/20 rounded-lg transition-all">
+                      <XIcon size={16} />
+                    </button>
+                  </div>
+                ) : availableDiscounts.length > 0 && (
+                  <button type="button" onClick={() => setShowDiscountPicker(true)} className="w-full flex items-center justify-center gap-2 py-3 bg-white/5 border border-dashed border-white/15 rounded-xl text-xs font-bold text-gray-400 hover:bg-white/10 hover:text-purple-400 hover:border-purple-500/30 transition-all">
+                    <Tag size={14} /> Gunakan Diskon
+                  </button>
+                )}
+              </div>
+            )}
+
             <div className="space-y-3 mb-8">
               <div className="flex justify-between text-gray-400">
                 <span>Subtotal</span>
@@ -539,6 +589,12 @@ const CashierPOS = () => {
                 <span>Pajak ({tenantSettings?.tax_rate || 0}%)</span>
                 <span>Rp {tax.toLocaleString()}</span>
               </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-purple-400">
+                  <span>Diskon ({selectedDiscount?.name})</span>
+                  <span>-Rp {discountAmount.toLocaleString()}</span>
+                </div>
+              )}
               <div className="flex justify-between text-2xl font-bold">
                 <span>Total</span>
                 <span className="text-primary">Rp {total.toLocaleString()}</span>
@@ -575,6 +631,41 @@ const CashierPOS = () => {
       )}
 
       {/* Success Modal */}
+      {/* Discount Picker Modal */}
+      {showDiscountPicker && (
+        <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-6 bg-dark/80 backdrop-blur-md animate-in fade-in duration-200 no-print" onClick={() => setShowDiscountPicker(false)}>
+          <div className="glass-card w-full max-w-sm rounded-t-3xl md:rounded-3xl p-6 animate-in slide-in-from-bottom-4 duration-300" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-5">
+              <div className="flex items-center gap-2"><Tag size={20} className="text-purple-400" /><h3 className="font-bold text-lg">Pilih Diskon</h3></div>
+              <button onClick={() => setShowDiscountPicker(false)} className="p-1.5 text-gray-500 hover:text-white"><XIcon size={20} /></button>
+            </div>
+            <div className="space-y-2 max-h-[50vh] overflow-y-auto">
+              {availableDiscounts.map(disc => (
+                <button key={disc.id} onClick={() => { setSelectedDiscount(disc); setShowDiscountPicker(false); audioService.playPop(); }} className="w-full flex items-center gap-4 p-4 bg-white/5 hover:bg-purple-500/10 border border-white/10 hover:border-purple-500/20 rounded-xl transition-all text-left group">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${disc.type === 'percentage' ? 'bg-purple-500/10 text-purple-400' : 'bg-green-500/10 text-green-400'}`}>
+                    {disc.type === 'percentage' ? <Percent size={18} /> : <span className="text-sm font-black">Rp</span>}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-sm truncate">{disc.name}</p>
+                    <p className="text-xs text-gray-500">
+                      {disc.type === 'percentage' ? `Potongan ${disc.value}%` : `Potongan Rp ${Number(disc.value).toLocaleString()}`}
+                      {disc.type === 'percentage' && subtotal > 0 && <span className="text-purple-400 ml-1">(-Rp {Math.round(subtotal * disc.value / 100).toLocaleString()})</span>}
+                    </p>
+                  </div>
+                  <ChevronRight size={16} className="text-gray-500 group-hover:text-purple-400 transition-colors" />
+                </button>
+              ))}
+              {availableDiscounts.length === 0 && (
+                <div className="py-8 text-center text-gray-500">
+                  <Percent size={32} className="mx-auto mb-2 opacity-30" />
+                  <p className="text-sm font-bold">Tidak ada diskon aktif</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {showSuccess && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-dark/80 backdrop-blur-md animate-in fade-in duration-300 no-print">
           <div className="glass-card p-10 max-w-sm w-full text-center shadow-[0_0_100px_rgba(139,69,19,0.2)] animate-in zoom-in duration-300">
