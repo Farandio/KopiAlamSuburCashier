@@ -606,7 +606,7 @@ const CashierPOS = () => {
               </div>
             </div>
             <button 
-              disabled={items.length === 0 || isProcessing}
+              disabled={items.length === 0 || isProcessing || (paymentMethod === 'cash' && (!cashReceived || Number(cashReceived) < total)) || (paymentMethod === 'qris' && qrisStatus !== 'paid')}
               onClick={handleCheckout}
               className="w-full bg-primary hover:bg-primary/90 text-white py-5 rounded-2xl font-bold shadow-xl shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-3"
             >
