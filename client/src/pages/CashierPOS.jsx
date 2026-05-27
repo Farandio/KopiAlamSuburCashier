@@ -78,6 +78,15 @@ const CashierPOS = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState('All');
+
+  // Helper: extract clean name from possible JSON-stringified category
+  const catDisplayName = (name) => {
+    if (!name) return '';
+    if (typeof name === 'string' && name.startsWith('{')) {
+      try { return JSON.parse(name).name || name; } catch(e) { return name; }
+    }
+    return name;
+  };
   const [searchQuery, setSearchQuery] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -169,18 +178,12 @@ const CashierPOS = () => {
     }
   };
 
-  // QRIS dynamic generation and simulation verifier
+  // Reset QRIS status when switching payment method
   useEffect(() => {
-    if (paymentMethod === 'qris' && total > 0) {
+    if (paymentMethod === 'qris') {
       setQrisStatus('waiting');
-      const timer = setTimeout(() => {
-        setQrisStatus('paid');
-        audioService.playSuccess();
-        try { Haptics.impact({ style: ImpactStyle.Medium }); } catch(e) {}
-      }, 5000); // Trigger simulated payment after 5 seconds
-      return () => clearTimeout(timer);
     }
-  }, [paymentMethod, total]);
+  }, [paymentMethod]);
 
   const fetchSettings = async () => {
     try {
@@ -334,7 +337,7 @@ const CashierPOS = () => {
                   ${activeCategory === cat.name ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-white/5 text-gray-400 hover:bg-white/10'}
                 `}
               >
-                {cat.name}
+                {catDisplayName(cat.name)}
               </button>
             ))}
           </div>
@@ -472,26 +475,26 @@ const CashierPOS = () => {
                 </div>
             )}
 
-            {/* Dynamic QRIS Display with Live Payment Simulation */}
+            {/* QRIS Display */}
             {paymentMethod === 'qris' && (
-                <div className="mb-6 p-6 bg-white rounded-2xl flex flex-col items-center gap-4 animate-in zoom-in duration-300">
-                    <div className="w-44 h-44 bg-gray-100 rounded-2xl flex items-center justify-center border-2 border-primary/20 relative overflow-hidden p-2 transition-all shadow-inner">
+                <div className="mb-6 p-4 bg-white rounded-2xl flex flex-col items-center gap-3 animate-in zoom-in duration-300">
+                    <div className="w-full aspect-square max-w-[280px] bg-gray-50 rounded-2xl flex items-center justify-center border-2 border-primary/20 relative overflow-hidden p-3 transition-all shadow-inner">
                         <img 
-                            src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=8B4513&data=qris://kopialamsubur/pay?amount=${total}&tx=${Date.now()}`} 
-                            alt="Dynamic QRIS QR Code" 
+                            src={tenantSettings?.qris_image_url || `https://api.qrserver.com/v1/create-qr-code/?size=300x300&color=8B4513&data=qris://kopialamsubur/pay?amount=${total}&tx=${Date.now()}`} 
+                            alt="QRIS QR Code" 
                             className="w-full h-full object-contain"
                         />
                         {qrisStatus === 'paid' && (
                           <div className="absolute inset-0 bg-green-500/90 flex flex-col items-center justify-center text-white animate-in fade-in duration-300">
-                            <CheckCircle2 size={48} className="animate-bounce" />
-                            <span className="text-[10px] font-black uppercase tracking-widest mt-2">LUNAS</span>
+                            <CheckCircle2 size={56} className="animate-bounce" />
+                            <span className="text-xs font-black uppercase tracking-widest mt-2">LUNAS</span>
                           </div>
                         )}
                     </div>
                     
                     {qrisStatus === 'waiting' ? (
-                      <div className="flex flex-col items-center gap-2 w-full">
-                        <div className="flex items-center gap-2 px-3.5 py-1.5 bg-yellow-500/10 text-yellow-600 rounded-full text-[10px] font-black animate-pulse">
+                      <div className="flex flex-col items-center gap-3 w-full">
+                        <div className="flex items-center gap-2 px-4 py-2 bg-yellow-500/10 text-yellow-600 rounded-full text-xs font-black animate-pulse">
                           <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
                           <span>MENUNGGU PEMBAYARAN</span>
                         </div>
@@ -501,18 +504,19 @@ const CashierPOS = () => {
                             audioService.playSuccess();
                             try { Haptics.impact({ style: ImpactStyle.Medium }); } catch(e) {}
                           }}
-                          className="text-[9px] text-primary font-bold hover:underline"
+                          className="w-full py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-bold text-sm transition-all active:scale-95 flex items-center justify-center gap-2"
                         >
-                          Simulasikan Lunas Sekarang
+                          <CheckCircle2 size={18} />
+                          Konfirmasi Pembayaran Diterima
                         </button>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-2 px-3.5 py-1.5 bg-green-500/10 text-green-500 rounded-full text-[10px] font-black shadow-sm">
-                        <span className="w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
-                        <span>TERVERIFIKASI (SIAP CHECKOUT)</span>
+                      <div className="flex items-center gap-2 px-4 py-2 bg-green-500/10 text-green-500 rounded-full text-xs font-black shadow-sm">
+                        <CheckCircle2 size={14} />
+                        <span>TERVERIFIKASI — SIAP CHECKOUT</span>
                       </div>
                     )}
-                    <p className="text-[9px] font-bold text-dark/40 uppercase tracking-widest italic text-center">Kopi Alam Subur - Dynamic Bill QRIS</p>
+                    <p className="text-[9px] font-bold text-dark/40 uppercase tracking-widest italic text-center">Scan QRIS di atas untuk membayar</p>
                 </div>
             )}
 

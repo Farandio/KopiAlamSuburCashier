@@ -15,6 +15,15 @@ import {
 } from 'lucide-react';
 
 const InventoryPage = () => {
+  // Helper: extract clean name from possible JSON-stringified category
+  const catDisplayName = (name) => {
+    if (!name) return '';
+    if (typeof name === 'string' && name.startsWith('{')) {
+      try { return JSON.parse(name).name || name; } catch(e) { return name; }
+    }
+    return name;
+  };
+
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -193,7 +202,7 @@ const InventoryPage = () => {
                             <span className="font-bold">{p.name}</span>
                         </div>
                     </td>
-                    <td className="px-8 py-6 text-gray-400">{p.category}</td>
+                    <td className="px-8 py-6 text-gray-400">{catDisplayName(p.category)}</td>
                     <td className="px-8 py-6 font-bold">Rp {Number(p.price).toLocaleString()}</td>
                     <td className="px-8 py-6">
                       <span className={`px-3 py-1 rounded-full text-xs font-bold ${p.stock < 10 ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'}`}>
@@ -333,7 +342,7 @@ const InventoryPage = () => {
                     <p className="text-sm font-medium text-gray-400 mb-4">Daftar Kategori:</p>
                     {categories.map(cat => (
                         <div key={cat.id} className="flex items-center justify-between p-4 bg-white/5 rounded-xl">
-                            <span>{cat.name}</span>
+                            <span>{catDisplayName(cat.name)}</span>
                             <button 
                                 onClick={async () => {
                                     if(confirm('Hapus kategori?')) {

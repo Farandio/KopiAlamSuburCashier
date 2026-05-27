@@ -1,196 +1,245 @@
 /**
- * Printer Service untuk Kasir
- * Mendukung Printer Thermal Iware via Bluetooth dan Kabel USB (via Web API / Android WebView)
- * Menggunakan protokol ESC/POS.
+ * Printer Service - Web Bluetooth & USB for ESC/POS Thermal Printers
+ * Supports common 58mm/80mm receipt printers
  */
 
-// Konstanta ESC/POS Command
-const ESC = 0x1B;
-const GS = 0x1D;
+class PrinterService {
+  constructor() {
+    this.device = null;
+    this.characteristic = null;
+    this.connectionType = null; // 'bluetooth' | 'usb' | null
+    this.usbDevice = null;
+    this.listeners = new Set();
 
-const COMMANDS = {
-  INIT: [ESC, 0x40], // Initialize printer
-  ALIGN_LEFT: [ESC, 0x61, 0], // Align left
-  ALIGN_CENTER: [ESC, 0x61, 1], // Align center
-  ALIGN_RIGHT: [ESC, 0x61, 2], // Align right
-  BOLD_ON: [ESC, 0x45, 1], // Bold text on
-  BOLD_OFF: [ESC, 0x45, 0], // Bold text off
-  NEW_LINE: [0x0A], // Print and feed line
-  CUT_PAPER: [GS, 0x56, 0x41, 0x10], // Partial cut
-  OPEN_DRAWER: [ESC, 0x70, 0x00, 0x19, 0xFA], // Kick cash drawer
-};
+    // Restore connection info from localStorage
+    this._savedInfo = JSON.parse(localStorage.getItem('printer_info') || 'null');
+  }
 
-// State koneksi
-let bluetoothDevice = null;
-let bluetoothCharacteristic = null;
-let usbDevice = null;
-let connectionType = null; // 'bluetooth' | 'usb' | null
+  // Subscribe to status changes
+  onStatusChange(callback) {
+    this.listeners.add(callback);
+    return () => this.listeners.delete(callback);
+  }
 
-export const printerService = {
-  /**
-   * Koneksi via Bluetooth
-   */
+  _notify() {
+    const status = this.getStatus();
+    this.listeners.forEach(cb => cb(status));
+  }
+
+  getStatus() {
+    if (this.connectionType === 'bluetooth' && this.characteristic) {
+      return { connected: true, type: 'bluetooth', name: this.device?.name || 'Bluetooth Printer' };
+    }
+    if (this.connectionType === 'usb' && this.usbDevice) {
+      return { connected: true, type: 'usb', name: this.usbDevice.productName || 'USB Printer' };
+    }
+    return { connected: false, type: null, name: null };
+  }
+
+  isBluetoothSupported() {
+    return !!navigator.bluetooth;
+  }
+
+  isUsbSupported() {
+    return !!navigator.usb;
+  }
+
+  // ==================== BLUETOOTH ====================
   async connectBluetooth() {
-    try {
-      if (!navigator.bluetooth) {
-        throw new Error("Web Bluetooth API tidak didukung di perangkat ini.");
-      }
+    if (!navigator.bluetooth) {
+      throw new Error('Bluetooth tidak didukung di browser ini. Gunakan Chrome/Edge.');
+    }
 
-      bluetoothDevice = await navigator.bluetooth.requestDevice({
-        acceptAllDevices: true,
-        optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2'] // UUID umum untuk printer thermal BLE
+    try {
+      // Request Bluetooth device - common thermal printer service UUIDs
+      this.device = await navigator.bluetooth.requestDevice({
+        filters: [
+          { services: ['000018f0-0000-1000-8000-00805f9b34fb'] }, // Common thermal printer
+          { namePrefix: 'BlueTooth Printer' },
+          { namePrefix: 'Printer' },
+          { namePrefix: 'BT-' },
+          { namePrefix: 'RPP' },
+          { namePrefix: 'MPT' },
+          { namePrefix: 'PT-' },
+        ],
+        optionalServices: [
+          '000018f0-0000-1000-8000-00805f9b34fb',
+          '0000ff00-0000-1000-8000-00805f9b34fb',
+          '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+          'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+        ]
       });
 
-      const server = await bluetoothDevice.gatt.connect();
-      const services = await server.getPrimaryServices();
-      
-      // Mencari service & characteristic yang memiliki properties WRITE
-      for (const service of services) {
-        const characteristics = await service.getCharacteristics();
-        for (const char of characteristics) {
-          if (char.properties.write || char.properties.writeWithoutResponse) {
-            bluetoothCharacteristic = char;
-            connectionType = 'bluetooth';
-            console.log("Terhubung ke printer Bluetooth:", bluetoothDevice.name);
-            return true;
-          }
-        }
-      }
-      throw new Error("Tidak menemukan karakteristik untuk menulis data.");
-    } catch (error) {
-      console.error("Gagal konek Bluetooth:", error);
-      throw error;
-    }
-  },
+      // Connect to GATT server
+      const server = await this.device.gatt.connect();
 
-  /**
-   * Koneksi via Kabel USB (OTG / PC)
-   */
-  async connectUSB() {
-    try {
-      if (!navigator.usb) {
-        throw new Error("Web USB API tidak didukung di perangkat ini.");
-      }
+      // Try known services for thermal printers
+      const serviceUUIDs = [
+        '000018f0-0000-1000-8000-00805f9b34fb',
+        '0000ff00-0000-1000-8000-00805f9b34fb',
+        '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+        'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+      ];
 
-      // Request perangkat USB (Vendor ID printer thermal biasanya generic)
-      usbDevice = await navigator.usb.requestDevice({ filters: [] });
-      await usbDevice.open();
-      if (usbDevice.configuration === null) {
-        await usbDevice.selectConfiguration(1);
-      }
-      await usbDevice.claimInterface(0);
-      connectionType = 'usb';
-      console.log("Terhubung ke printer USB:", usbDevice.productName);
-      return true;
-    } catch (error) {
-      console.error("Gagal konek USB:", error);
-      throw error;
-    }
-  },
-
-  /**
-   * Helper untuk mengirim byte array ke printer aktif
-   */
-  async sendData(dataArray) {
-    const data = new Uint8Array(dataArray);
-    
-    if (connectionType === 'bluetooth' && bluetoothCharacteristic) {
-      // Bluetooth LE punya limit ukuran payload, kita bagi per 512 bytes jika perlu
-      const maxChunk = 512;
-      for (let i = 0; i < data.length; i += maxChunk) {
-        const chunk = data.slice(i, i + maxChunk);
-        if (bluetoothCharacteristic.properties.writeWithoutResponse) {
-            await bluetoothCharacteristic.writeValueWithoutResponse(chunk);
-        } else {
-            await bluetoothCharacteristic.writeValue(chunk);
-        }
-      }
-    } else if (connectionType === 'usb' && usbDevice) {
-      // Transfer ke endpoint keluar (biasanya endpoint nomor 1, 2, atau 3)
-      // Kita coba temukan endpoint keluarnya.
-      let outEndpoint = null;
-      for (const endpoint of usbDevice.configuration.interfaces[0].alternate.endpoints) {
-        if (endpoint.direction === 'out') {
-          outEndpoint = endpoint;
+      let service = null;
+      for (const uuid of serviceUUIDs) {
+        try {
+          service = await server.getPrimaryService(uuid);
           break;
-        }
+        } catch (e) { /* try next */ }
       }
-      if (outEndpoint) {
-        await usbDevice.transferOut(outEndpoint.endpointNumber, data);
-      } else {
-        throw new Error("Tidak menemukan Out Endpoint pada USB.");
+
+      if (!service) {
+        // Try getting all services
+        const services = await server.getPrimaryServices();
+        if (services.length > 0) service = services[0];
+      }
+
+      if (!service) throw new Error('Tidak dapat menemukan layanan printer');
+
+      // Find writable characteristic
+      const characteristics = await service.getCharacteristics();
+      this.characteristic = characteristics.find(c =>
+        c.properties.write || c.properties.writeWithoutResponse
+      );
+
+      if (!this.characteristic) throw new Error('Tidak dapat menemukan karakteristik tulis');
+
+      this.connectionType = 'bluetooth';
+
+      // Save printer info
+      localStorage.setItem('printer_info', JSON.stringify({
+        type: 'bluetooth',
+        name: this.device.name || 'Bluetooth Printer'
+      }));
+
+      // Listen for disconnection
+      this.device.addEventListener('gattserverdisconnected', () => {
+        this.connectionType = null;
+        this.characteristic = null;
+        this._notify();
+      });
+
+      this._notify();
+      return this.getStatus();
+    } catch (err) {
+      if (err.name === 'NotFoundError') {
+        throw new Error('Tidak ada printer yang dipilih');
+      }
+      throw err;
+    }
+  }
+
+  // ==================== USB ====================
+  async connectUsb() {
+    if (!navigator.usb) {
+      throw new Error('Web USB tidak didukung di browser ini. Gunakan Chrome/Edge.');
+    }
+
+    try {
+      this.usbDevice = await navigator.usb.requestDevice({
+        filters: [] // Show all USB devices
+      });
+
+      await this.usbDevice.open();
+
+      // Select configuration and claim interface
+      if (this.usbDevice.configuration === null) {
+        await this.usbDevice.selectConfiguration(1);
+      }
+
+      // Try to claim the first interface
+      const iface = this.usbDevice.configuration.interfaces[0];
+      await this.usbDevice.claimInterface(iface.interfaceNumber);
+
+      this.connectionType = 'usb';
+
+      localStorage.setItem('printer_info', JSON.stringify({
+        type: 'usb',
+        name: this.usbDevice.productName || 'USB Printer'
+      }));
+
+      this._notify();
+      return this.getStatus();
+    } catch (err) {
+      if (err.name === 'NotFoundError') {
+        throw new Error('Tidak ada printer USB yang dipilih');
+      }
+      throw err;
+    }
+  }
+
+  // ==================== DISCONNECT ====================
+  async disconnect() {
+    try {
+      if (this.connectionType === 'bluetooth' && this.device?.gatt?.connected) {
+        this.device.gatt.disconnect();
+      }
+      if (this.connectionType === 'usb' && this.usbDevice) {
+        await this.usbDevice.close();
+      }
+    } catch (e) { /* ignore */ }
+
+    this.device = null;
+    this.characteristic = null;
+    this.usbDevice = null;
+    this.connectionType = null;
+    localStorage.removeItem('printer_info');
+    this._notify();
+  }
+
+  // ==================== PRINT ====================
+  async printRaw(data) {
+    if (this.connectionType === 'bluetooth' && this.characteristic) {
+      // Bluetooth has a max write size, chunk it
+      const chunkSize = 100;
+      for (let i = 0; i < data.length; i += chunkSize) {
+        const chunk = data.slice(i, i + chunkSize);
+        if (this.characteristic.properties.writeWithoutResponse) {
+          await this.characteristic.writeValueWithoutResponse(chunk);
+        } else {
+          await this.characteristic.writeValueWithResponse(chunk);
+        }
+        await new Promise(r => setTimeout(r, 50));
+      }
+    } else if (this.connectionType === 'usb' && this.usbDevice) {
+      const iface = this.usbDevice.configuration.interfaces[0];
+      const endpoint = iface.alternate.endpoints.find(e => e.direction === 'out');
+      if (endpoint) {
+        await this.usbDevice.transferOut(endpoint.endpointNumber, data);
       }
     } else {
-      throw new Error("Printer belum terhubung.");
+      throw new Error('Printer tidak terhubung');
     }
-  },
-
-  /**
-   * Cetak Struk (Receipt)
-   */
-  async printReceipt(storeName, items, total, amountPaid, returnAmount) {
-    let payload = [];
-
-    // Initialize
-    payload.push(...COMMANDS.INIT);
-    
-    // Header
-    payload.push(...COMMANDS.ALIGN_CENTER);
-    payload.push(...COMMANDS.BOLD_ON);
-    this.addTextToPayload(payload, `${storeName}\n`);
-    payload.push(...COMMANDS.BOLD_OFF);
-    this.addTextToPayload(payload, "--------------------------------\n");
-    
-    // Items
-    payload.push(...COMMANDS.ALIGN_LEFT);
-    for (const item of items) {
-      const name = item.name.substring(0, 20).padEnd(20, ' ');
-      const qty = item.qty.toString().padStart(3, ' ');
-      const price = item.price.toString().padStart(8, ' ');
-      this.addTextToPayload(payload, `${name} ${qty}x ${price}\n`);
-    }
-    
-    // Footer / Totals
-    this.addTextToPayload(payload, "--------------------------------\n");
-    payload.push(...COMMANDS.ALIGN_RIGHT);
-    this.addTextToPayload(payload, `Total: Rp ${total}\n`);
-    this.addTextToPayload(payload, `Tunai: Rp ${amountPaid}\n`);
-    this.addTextToPayload(payload, `Kembali: Rp ${returnAmount}\n`);
-    
-    // Space and Cut
-    payload.push(...COMMANDS.ALIGN_CENTER);
-    this.addTextToPayload(payload, "\nTerima Kasih!\n");
-    payload.push(...COMMANDS.NEW_LINE);
-    payload.push(...COMMANDS.NEW_LINE);
-    payload.push(...COMMANDS.NEW_LINE);
-    
-    payload.push(...COMMANDS.OPEN_DRAWER); // Buka laci
-    payload.push(...COMMANDS.CUT_PAPER); // Potong kertas
-
-    await this.sendData(payload);
-  },
-
-  /**
-   * Utility convert string to bytes
-   */
-  addTextToPayload(payloadArray, text) {
-    const encoder = new TextEncoder();
-    const bytes = encoder.encode(text);
-    for (let byte of bytes) {
-      payloadArray.push(byte);
-    }
-  },
-  
-  disconnect() {
-    if (connectionType === 'bluetooth' && bluetoothDevice && bluetoothDevice.gatt.connected) {
-      bluetoothDevice.gatt.disconnect();
-    }
-    if (connectionType === 'usb' && usbDevice) {
-      usbDevice.close();
-    }
-    connectionType = null;
-    bluetoothDevice = null;
-    bluetoothCharacteristic = null;
-    usbDevice = null;
   }
-};
+
+  // ESC/POS commands helper
+  async printTestPage() {
+    const encoder = new TextEncoder();
+    const ESC = 0x1B;
+    const GS = 0x1D;
+
+    const commands = new Uint8Array([
+      ESC, 0x40,        // Initialize printer
+      ESC, 0x61, 0x01,  // Center align
+      ESC, 0x45, 0x01,  // Bold on
+      ...encoder.encode('=== TEST PRINT ===\n'),
+      ESC, 0x45, 0x00,  // Bold off
+      ...encoder.encode('Printer terhubung!\n'),
+      ...encoder.encode('Kopi Alam Subur POS\n'),
+      ...encoder.encode('-------------------\n'),
+      ...encoder.encode(new Date().toLocaleString('id-ID') + '\n'),
+      ...encoder.encode('\n\n\n'),
+      GS, 0x56, 0x00,   // Full cut
+    ]);
+
+    await this.printRaw(commands);
+  }
+
+  // Fallback: use browser print dialog
+  printViaBrowser() {
+    window.print();
+  }
+}
+
+export default new PrinterService();

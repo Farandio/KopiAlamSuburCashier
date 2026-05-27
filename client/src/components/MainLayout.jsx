@@ -11,7 +11,9 @@ import {
   History,
   Store,
   ChevronDown,
-  ChevronRight
+  ChevronRight,
+  Sun,
+  Moon
 } from 'lucide-react';
 import authService from '../services/authService';
 import outletService from '../services/outletService';
@@ -28,6 +30,16 @@ const MainLayout = ({ user, currentView, setView, children }) => {
   const [tenant, setTenant] = useState(null);
   const [selectedOutletId, setSelectedOutletId] = useState(authService.getSelectedOutlet());
   const [showOutletSelector, setShowOutletSelector] = useState(false);
+
+  // Theme
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('light', theme === 'light');
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme(prev => prev === 'dark' ? 'light' : 'dark');
 
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
@@ -112,10 +124,9 @@ const MainLayout = ({ user, currentView, setView, children }) => {
 
       {/* Sidebar */}
       <aside className={`
-        fixed inset-y-0 left-0 z-50 w-72 bg-dark/50 backdrop-blur-2xl border-r border-white/5 
-        transition-transform duration-500 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0
+        fixed inset-y-0 left-0 z-50 w-72 backdrop-blur-2xl transition-all duration-500 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0
         ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-      `}>
+      `} style={{ backgroundColor: 'var(--bg-surface-solid)', borderRight: '1px solid var(--border-subtle)' }}>
         <div className="flex flex-col h-full p-8">
           {/* Logo & Offline Status Badge */}
           <div className="flex items-center gap-3 mb-12">
@@ -235,8 +246,21 @@ const MainLayout = ({ user, currentView, setView, children }) => {
             ))}
           </nav>
 
-          {/* User Profile & Logout */}
+          {/* Theme Toggle & User Profile & Logout */}
           <div className="mt-auto pt-8 border-t border-white/5">
+            {/* Theme Toggle */}
+            <button 
+              onClick={toggleTheme}
+              className="w-full flex items-center gap-4 px-4 py-3 mb-4 rounded-2xl text-gray-400 hover:text-white hover:bg-white/5 transition-all font-semibold group"
+            >
+              {theme === 'dark' ? (
+                <Sun size={20} className="group-hover:rotate-45 transition-transform" />
+              ) : (
+                <Moon size={20} className="group-hover:-rotate-12 transition-transform" />
+              )}
+              {theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+            </button>
+
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center font-bold text-white">
                 {(user?.name || user?.email || 'U').charAt(0).toUpperCase()}
@@ -260,7 +284,7 @@ const MainLayout = ({ user, currentView, setView, children }) => {
       {/* Main Content Area */}
       <main className="flex-1 relative overflow-y-auto">
         {/* Mobile Header Bar */}
-        <div className="lg:hidden sticky top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-dark/60 backdrop-blur-md border-b border-white/5 text-white">
+        <div className="lg:hidden sticky top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 backdrop-blur-md border-b" style={{ backgroundColor: 'color-mix(in srgb, var(--bg-page) 60%, transparent)', borderColor: 'var(--border-subtle)' }}>
           <button 
             onClick={() => setIsSidebarOpen(true)}
             className="p-2 hover:bg-white/5 rounded-xl transition-all"

@@ -4,14 +4,53 @@
   --color-primary: #8B4513;
   --color-secondary: #D2B48C;
   --color-accent: #E2725B;
-  --color-dark: #0F0F0F;
-  --color-glass: rgba(255, 255, 255, 0.03);
-  --color-glass-border: rgba(255, 255, 255, 0.08);
+  --color-dark: var(--bg-page);
+  --color-glass: var(--bg-surface);
+  --color-glass-border: var(--border-subtle);
 }
 
 @layer base {
   :root {
     --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+    /* Dark Theme (Default) */
+    --bg-page: #0F0F0F;
+    --bg-surface: rgba(255, 255, 255, 0.03);
+    --bg-surface-hover: rgba(255, 255, 255, 0.05);
+    --bg-surface-solid: #171719;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-subtle-hover: rgba(255, 255, 255, 0.2);
+    --text-main: #ffffff;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --input-bg: rgba(255, 255, 255, 0.05);
+    --input-border: rgba(255, 255, 255, 0.1);
+    --overlay-bg: rgba(15, 15, 15, 0.8);
+    --sidebar-bg: rgba(15, 15, 15, 0.5);
+    --scrollbar-thumb: rgba(255, 255, 255, 0.1);
+    --scrollbar-thumb-hover: rgba(255, 255, 255, 0.2);
+    --glow-primary: rgba(139, 69, 19, 0.1);
+    --glow-accent: rgba(226, 114, 91, 0.05);
+  }
+
+  :root.light {
+    --bg-page: #F5F0E8;
+    --bg-surface: rgba(139, 69, 19, 0.04);
+    --bg-surface-hover: rgba(139, 69, 19, 0.08);
+    --bg-surface-solid: #EDE7DB;
+    --border-subtle: rgba(139, 69, 19, 0.12);
+    --border-subtle-hover: rgba(139, 69, 19, 0.25);
+    --text-main: #1a1207;
+    --text-secondary: #6D5C52;
+    --text-muted: #9C8B80;
+    --input-bg: rgba(139, 69, 19, 0.05);
+    --input-border: rgba(139, 69, 19, 0.15);
+    --overlay-bg: rgba(245, 240, 232, 0.9);
+    --sidebar-bg: rgba(30, 20, 10, 0.95);
+    --scrollbar-thumb: rgba(139, 69, 19, 0.15);
+    --scrollbar-thumb-hover: rgba(139, 69, 19, 0.3);
+    --glow-primary: rgba(139, 69, 19, 0.06);
+    --glow-accent: rgba(226, 114, 91, 0.03);
   }
 
   html, body, #root {
@@ -21,23 +60,30 @@
     overflow: hidden;
   }
 
+  html {
+    transition: background-color 0.3s ease;
+  }
+
   body {
-    @apply bg-dark text-white font-sans antialiased;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     background-image: 
-      radial-gradient(circle at 0% 0%, rgba(139, 69, 19, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 100% 100%, rgba(226, 114, 91, 0.05) 0%, transparent 50%);
+      radial-gradient(circle at 0% 0%, var(--glow-primary) 0%, transparent 50%),
+      radial-gradient(circle at 100% 100%, var(--glow-accent) 0%, transparent 50%);
     background-attachment: fixed;
-    will-change: transform;
-    backface-visibility: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 }
 
 @layer components {
   .glass-card {
-    background-color: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
     border-radius: 1.5rem;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   @media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
@@ -46,14 +92,14 @@
       -webkit-backdrop-filter: blur(20px);
     }
     .glass-card:hover {
-      border-color: rgba(255, 255, 255, 0.2);
-      background-color: rgba(255, 255, 255, 0.05);
+      border-color: var(--border-subtle-hover);
+      background-color: var(--bg-surface-hover);
     }
   }
 
   @media (hover: none), (pointer: coarse), (max-width: 1024px) {
     .glass-card {
-      background-color: #171719;
+      background-color: var(--bg-surface-solid);
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
@@ -68,7 +114,23 @@
   }
 
   .btn-ghost {
-    @apply bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white;
+    background-color: var(--input-bg);
+    color: var(--text-secondary);
+  }
+  .btn-ghost:hover {
+    background-color: var(--bg-surface-hover);
+    color: var(--text-main);
+  }
+
+  /* Theme-adaptive input styling */
+  .theme-input {
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-main);
+  }
+  .theme-input:focus {
+    border-color: var(--color-primary);
+    outline: none;
   }
 
   /* Custom Scrollbar */
@@ -80,10 +142,11 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-white/10 rounded-full;
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-white/20;
+    background-color: var(--scrollbar-thumb-hover);
   }
 }
 
@@ -110,13 +173,17 @@
     left: 0 !important; 
     right: 0 !important;
     top: 0 !important; 
-    width: 58mm !important; /* Set width for thermal printer */
-    margin: 0 auto !important; /* Center on page for preview */
+    width: 58mm !important; /* Default 58mm thermal printer */
+    margin: 0 auto !important;
     padding: 8mm 4mm !important;
     background: white !important;
     color: black !important;
     display: block !important;
     box-sizing: border-box;
+  }
+  .hidden-receipt.paper-80mm {
+    width: 80mm !important;
+    padding: 6mm 8mm !important;
   }
   .no-print { display: none !important; }
   .receipt-content { 
@@ -138,3 +205,59 @@
 }
 
 .hidden-receipt { display: none; }
+
+/* ==========================================
+   LIGHT MODE – Tailwind Utility Overrides
+   ========================================== */
+
+/* text-white → espresso dark, skip colored-bg elements */
+:root.light main .text-white:not([class*="bg-primary"]):not([class*="bg-red"]):not([class*="bg-green-5"]):not([class*="bg-accent"]):not([class*="bg-gradient"]),
+:root.light aside .text-white:not([class*="bg-primary"]):not([class*="bg-red"]):not([class*="bg-green-5"]):not([class*="bg-accent"]):not([class*="bg-gradient"]) {
+  color: var(--text-main) !important;
+}
+/* Keep white text INSIDE colored-bg parents */
+:root.light [class*="bg-primary"] .text-white,
+:root.light [class*="bg-red"] .text-white,
+:root.light [class*="bg-green-5"] .text-white {
+  color: white !important;
+}
+
+/* Gray text → warmer browns (global) */
+:root.light .text-gray-300 { color: #5D4E42 !important; }
+:root.light .text-gray-400 { color: var(--text-secondary) !important; }
+:root.light .text-gray-500 { color: var(--text-muted) !important; }
+
+/* bg-white/X → coffee tints (main + aside) */
+:root.light main .bg-white\/3, :root.light aside .bg-white\/3  { background-color: rgba(139,69,19,0.03) !important; }
+:root.light main .bg-white\/5, :root.light aside .bg-white\/5  { background-color: rgba(139,69,19,0.04) !important; }
+:root.light main .bg-white\/10, :root.light aside .bg-white\/10 { background-color: rgba(139,69,19,0.07) !important; }
+
+/* border-white/X → coffee borders (main + aside) */
+:root.light main .border-white\/5, :root.light aside .border-white\/5   { border-color: rgba(139,69,19,0.10) !important; }
+:root.light main .border-white\/10, :root.light aside .border-white\/10  { border-color: rgba(139,69,19,0.15) !important; }
+:root.light main .border-white\/20, :root.light aside .border-white\/20  { border-color: rgba(139,69,19,0.20) !important; }
+
+/* hover states */
+:root.light .hover\:text-white:hover { color: var(--text-main) !important; }
+:root.light .hover\:bg-white\/5:hover  { background-color: rgba(139,69,19,0.06) !important; }
+:root.light .hover\:bg-white\/10:hover { background-color: rgba(139,69,19,0.10) !important; }
+
+/* Modal overlays – always dark */
+:root.light .bg-dark\/80 { background-color: rgba(0,0,0,0.50) !important; }
+:root.light .bg-dark\/90 { background-color: rgba(0,0,0,0.60) !important; }
+:root.light .bg-dark\/60 { background-color: rgba(0,0,0,0.40) !important; }
+:root.light .bg-black\/60 { background-color: rgba(0,0,0,0.40) !important; }
+
+/* Input fields */
+:root.light input:not([type="file"]):not([type="checkbox"]),
+:root.light textarea,
+:root.light select {
+  background-color: var(--input-bg) !important;
+  border-color: var(--input-border) !important;
+  color: var(--text-main) !important;
+}
+:root.light input::placeholder,
+:root.light textarea::placeholder {
+  color: var(--text-muted) !important;
+}
+

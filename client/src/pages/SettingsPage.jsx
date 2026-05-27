@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import tenantService from '../services/tenantService';
 import userService from '../services/userService';
 import outletService from '../services/outletService';
+import printerService from '../services/printerService';
 import { 
   Store, 
   MapPin, 
@@ -25,12 +26,24 @@ import {
   Key,
   Plus,
   Edit2,
-  Crown
+  Crown,
+  Upload,
+  Image,
+  Banknote,
+  Eye,
+  Camera,
+  ToggleLeft,
+  ToggleRight,
+  Bluetooth,
+  Usb,
+  Unplug,
+  TestTube,
+  Receipt
 } from 'lucide-react';
 
 const SettingsPage = () => {
   const [settings, setSettings] = useState({
-    name: '', address: '', phone: '', tax_rate: 0, currency: 'IDR', bank_name: '', bank_account_name: '', bank_account_number: '', qris_enabled: 1, auto_print: 0, logo_url: '', receipt_footer: 'Terima Kasih'
+    name: '', address: '', phone: '', tax_rate: 0, currency: 'IDR', bank_name: '', bank_account_name: '', bank_account_number: '', qris_enabled: 1, qris_image_url: '', auto_print: 0, logo_url: '', receipt_footer: 'Terima Kasih', receipt_paper_size: '58mm'
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -51,6 +64,23 @@ const SettingsPage = () => {
   const [showDangerModal, setShowDangerModal] = useState(false);
   const [dangerAction, setDangerAction] = useState(null);
   const [confirmText, setConfirmText] = useState('');
+
+  // QRIS Upload
+  const [uploadingQris, setUploadingQris] = useState(false);
+  const [qrisPreview, setQrisPreview] = useState(null);
+
+  // Logo Upload
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [showReceiptPreview, setShowReceiptPreview] = useState(false);
+
+  // Printer
+  const [printerStatus, setPrinterStatus] = useState(printerService.getStatus());
+  const [connectingPrinter, setConnectingPrinter] = useState(false);
+
+  useEffect(() => {
+    const unsub = printerService.onStatusChange(setPrinterStatus);
+    return unsub;
+  }, []);
 
   // Subscription
   const [licenseKey, setLicenseKey] = useState('');
@@ -170,6 +200,71 @@ const SettingsPage = () => {
     } finally { 
         setSaving(false); 
     }
+  };
+
+  const handleQrisUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('File harus berupa gambar (JPG/PNG)');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Ukuran file maksimal 5MB');
+      return;
+    }
+    setUploadingQris(true);
+    try {
+      const url = await tenantService.uploadQrisImage(file);
+      setSettings(prev => ({ ...prev, qris_image_url: url }));
+      setQrisPreview(null);
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+    } catch (err) {
+      alert('Gagal upload gambar QRIS: ' + (err.message || 'Unknown error'));
+    } finally {
+      setUploadingQris(false);
+    }
+  };
+
+  const handleDeleteQris = async () => {
+    if (!window.confirm('Hapus gambar QRIS toko?')) return;
+    setUploadingQris(true);
+    try {
+      await tenantService.deleteQrisImage(settings.qris_image_url);
+      setSettings(prev => ({ ...prev, qris_image_url: null }));
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+    } catch (err) {
+      alert('Gagal menghapus gambar QRIS');
+    } finally {
+      setUploadingQris(false);
+    }
+  };
+
+  const handleLogoUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { alert('File harus berupa gambar'); return; }
+    if (file.size > 2 * 1024 * 1024) { alert('Ukuran file maksimal 2MB'); return; }
+    setUploadingLogo(true);
+    try {
+      const url = await tenantService.uploadLogo(file);
+      setSettings(prev => ({ ...prev, logo_url: url }));
+      setShowSuccess(true); setTimeout(() => setShowSuccess(false), 3000);
+    } catch (err) { alert('Gagal upload logo: ' + (err.message || '')); }
+    finally { setUploadingLogo(false); }
+  };
+
+  const handleDeleteLogo = async () => {
+    if (!window.confirm('Hapus logo struk?')) return;
+    setUploadingLogo(true);
+    try {
+      await tenantService.deleteLogo(settings.logo_url);
+      setSettings(prev => ({ ...prev, logo_url: null }));
+      setShowSuccess(true); setTimeout(() => setShowSuccess(false), 3000);
+    } catch (err) { alert('Gagal menghapus logo'); }
+    finally { setUploadingLogo(false); }
   };
 
   if (loading) return <div className="h-full flex items-center justify-center"><Loader2 className="animate-spin text-primary" size={40} /></div>;
@@ -292,6 +387,228 @@ const SettingsPage = () => {
           </div>
         </section>
 
+        {/* Pengaturan Pembayaran */}
+        <section className="glass-card p-8 space-y-6">
+          <div className="flex items-center gap-3 mb-2"><Banknote className="text-green-400" size={24} /><h2 className="text-xl font-bold">Pengaturan Pembayaran</h2></div>
+          <p className="text-sm text-gray-500 -mt-4">Kelola rekening transfer dan gambar QRIS toko Anda</p>
+          
+          {/* Rekening Transfer */}
+          <div className="p-6 bg-white/5 border border-white/10 rounded-2xl space-y-5">
+            <div className="flex items-center gap-2 mb-2">
+              <CreditCard size={18} className="text-primary" />
+              <h3 className="font-bold">Rekening Transfer Bank</h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Nama Bank</label>
+                <input type="text" className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="BCA / BRI / Mandiri" value={settings.bank_name || ''} onChange={(e) => setSettings({...settings, bank_name: e.target.value})} />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Nomor Rekening</label>
+                <input type="text" className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary font-mono tracking-wider" placeholder="1234567890" value={settings.bank_account_number || ''} onChange={(e) => setSettings({...settings, bank_account_number: e.target.value})} />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Atas Nama</label>
+                <input type="text" className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="Nama Pemilik Rekening" value={settings.bank_account_name || ''} onChange={(e) => setSettings({...settings, bank_account_name: e.target.value})} />
+              </div>
+            </div>
+            {settings.bank_account_number && (
+              <div className="p-4 bg-primary/5 border border-primary/20 rounded-xl">
+                <p className="text-[10px] uppercase font-bold text-primary mb-1">Preview Tampilan di Kasir</p>
+                <p className="text-sm font-black">{settings.bank_name || '-'}</p>
+                <p className="text-lg font-bold tracking-wider font-mono">{settings.bank_account_number}</p>
+                <p className="text-xs text-gray-500">a.n {settings.bank_account_name || '-'}</p>
+              </div>
+            )}
+          </div>
+
+          {/* QRIS Image */}
+          <div className="p-6 bg-white/5 border border-white/10 rounded-2xl space-y-5">
+            <div className="flex items-center gap-2 mb-2">
+              <QrCode size={18} className="text-accent" />
+              <h3 className="font-bold">Gambar QRIS Toko</h3>
+            </div>
+            <p className="text-xs text-gray-500">Upload gambar QR Code QRIS toko Anda. Gambar ini akan ditampilkan di halaman kasir saat pelanggan memilih pembayaran QRIS.</p>
+            
+            <div className="flex flex-col md:flex-row gap-6 items-start">
+              {/* Preview */}
+              <div className="w-48 h-48 bg-white rounded-2xl border-2 border-dashed border-white/20 flex items-center justify-center overflow-hidden shrink-0">
+                {settings.qris_image_url ? (
+                  <img src={settings.qris_image_url} alt="QRIS Toko" className="w-full h-full object-contain p-2" />
+                ) : (
+                  <div className="text-center p-4">
+                    <Image size={40} className="text-gray-300 mx-auto mb-2" />
+                    <p className="text-[10px] text-gray-400 font-bold">Belum ada QRIS</p>
+                  </div>
+                )}
+              </div>
+              
+              {/* Upload Controls */}
+              <div className="flex-1 space-y-4">
+                <label className="flex items-center gap-3 px-6 py-4 bg-primary/10 border border-primary/20 rounded-2xl cursor-pointer hover:bg-primary/20 transition-all group">
+                  <input type="file" accept="image/*" className="hidden" onChange={handleQrisUpload} disabled={uploadingQris} />
+                  {uploadingQris ? (
+                    <Loader2 size={20} className="animate-spin text-primary" />
+                  ) : (
+                    <Upload size={20} className="text-primary group-hover:scale-110 transition-transform" />
+                  )}
+                  <div>
+                    <p className="font-bold text-sm">{uploadingQris ? 'Mengupload...' : 'Upload Gambar QRIS'}</p>
+                    <p className="text-[10px] text-gray-500">Format: JPG, PNG • Maks 5MB</p>
+                  </div>
+                </label>
+                
+                {settings.qris_image_url && (
+                  <button 
+                    type="button"
+                    onClick={handleDeleteQris}
+                    disabled={uploadingQris}
+                    className="flex items-center gap-2 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 px-4 py-2 rounded-xl transition-all"
+                  >
+                    <Trash2 size={16} />
+                    Hapus Gambar QRIS
+                  </button>
+                )}
+                
+                <div className="p-3 bg-yellow-500/5 border border-yellow-500/10 rounded-xl">
+                  <p className="text-[10px] text-yellow-500/80 font-bold">💡 Tips: Screenshot QRIS dari aplikasi bank/e-wallet Anda, lalu upload di sini.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Kelola Printer & Struk */}
+        <section className="glass-card p-8 space-y-6">
+          <div className="flex items-center gap-3 mb-2"><Printer className="text-blue-400" size={24} /><h2 className="text-xl font-bold">Kelola Printer & Struk</h2></div>
+          <p className="text-sm text-gray-500 -mt-4">Atur tampilan struk dan pengaturan cetak</p>
+
+          {/* Status Printer */}
+          <div className={`p-5 rounded-2xl border flex items-center justify-between ${printerStatus.connected ? 'bg-green-500/5 border-green-500/20' : 'bg-red-500/5 border-red-500/20'}`}>
+            <div className="flex items-center gap-3">
+              {printerStatus.connected ? (
+                <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center">
+                  {printerStatus.type === 'bluetooth' ? <Bluetooth size={20} className="text-green-500" /> : <Usb size={20} className="text-green-500" />}
+                </div>
+              ) : (
+                <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center">
+                  <Bluetooth size={20} className="text-red-400" />
+                </div>
+              )}
+              <div>
+                <p className="font-bold text-sm">Status Printer</p>
+                {printerStatus.connected ? (
+                  <p className="text-xs text-green-500 font-semibold">{printerStatus.name} ({printerStatus.type === 'bluetooth' ? 'Bluetooth' : 'USB'})</p>
+                ) : (
+                  <p className="text-xs text-red-400 font-semibold">Tidak Terhubung</p>
+                )}
+              </div>
+            </div>
+            {printerStatus.connected ? (
+              <div className="flex gap-2">
+                <button type="button" onClick={async () => {
+                  try { await printerService.printTestPage(); } catch(e) { alert('Gagal test print: ' + e.message); }
+                }} className="px-4 py-2.5 bg-green-500/10 text-green-500 rounded-xl text-xs font-bold hover:bg-green-500/20 transition-all flex items-center gap-2">
+                  <TestTube size={14} /> Test Print
+                </button>
+                <button type="button" onClick={() => printerService.disconnect()} className="px-4 py-2.5 bg-red-500/10 text-red-400 rounded-xl text-xs font-bold hover:bg-red-500/20 transition-all flex items-center gap-2">
+                  <Unplug size={14} /> Putuskan
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                {printerService.isBluetoothSupported() && (
+                  <button type="button" disabled={connectingPrinter} onClick={async () => {
+                    setConnectingPrinter(true);
+                    try { await printerService.connectBluetooth(); } catch(e) { alert(e.message); }
+                    finally { setConnectingPrinter(false); }
+                  }} className="px-4 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all flex items-center gap-2 disabled:opacity-50">
+                    <Bluetooth size={14} /> {connectingPrinter ? 'Mencari...' : 'Bluetooth'}
+                  </button>
+                )}
+                {printerService.isUsbSupported() && (
+                  <button type="button" disabled={connectingPrinter} onClick={async () => {
+                    setConnectingPrinter(true);
+                    try { await printerService.connectUsb(); } catch(e) { alert(e.message); }
+                    finally { setConnectingPrinter(false); }
+                  }} className="px-4 py-2.5 bg-white/10 border border-white/20 rounded-xl text-xs font-bold hover:bg-white/20 transition-all flex items-center gap-2 disabled:opacity-50">
+                    <Usb size={14} /> USB
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Ukuran Kertas */}
+          <div className="p-5 bg-white/5 border border-white/10 rounded-2xl">
+            <p className="text-xs font-bold text-gray-400 uppercase mb-3">Ukuran Kertas</p>
+            <div className="grid grid-cols-2 gap-3">
+              <button type="button" onClick={() => setSettings({...settings, receipt_paper_size: '58mm'})} className={`py-3 rounded-xl text-sm font-bold transition-all border ${settings.receipt_paper_size === '58mm' ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>58mm</button>
+              <button type="button" onClick={() => setSettings({...settings, receipt_paper_size: '80mm'})} className={`py-3 rounded-xl text-sm font-bold transition-all border ${settings.receipt_paper_size === '80mm' ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}>80mm</button>
+            </div>
+          </div>
+
+          {/* Toggle Options */}
+          <div className="space-y-1">
+            {/* Auto Print */}
+            <div className="flex items-center justify-between p-5 bg-white/5 border border-white/10 rounded-2xl">
+              <div><p className="font-bold text-sm">Auto Print</p><p className="text-xs text-gray-500">Cetak struk otomatis setelah checkout</p></div>
+              <button type="button" onClick={() => setSettings({...settings, auto_print: settings.auto_print ? 0 : 1})} className="transition-all">
+                {settings.auto_print ? <ToggleRight size={36} className="text-primary" /> : <ToggleLeft size={36} className="text-gray-500" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Logo Struk */}
+          <div className="p-5 bg-white/5 border border-white/10 rounded-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div><p className="font-bold text-sm">Logo Struk</p><p className="text-xs text-gray-500">Tampilkan logo toko di bagian atas struk</p></div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-4 items-start">
+              <div className="w-32 h-32 bg-white rounded-2xl border-2 border-dashed border-white/20 flex items-center justify-center overflow-hidden shrink-0">
+                {settings.logo_url ? (
+                  <img src={settings.logo_url} alt="Logo Struk" className="w-full h-full object-contain p-2" />
+                ) : (
+                  <div className="text-center"><Camera size={32} className="text-gray-300 mx-auto mb-1" /><p className="text-[9px] text-gray-400 font-bold">Belum ada</p></div>
+                )}
+              </div>
+              <div className="flex-1 space-y-3">
+                <label className="flex items-center gap-3 px-5 py-3 bg-primary/10 border border-primary/20 rounded-xl cursor-pointer hover:bg-primary/20 transition-all group">
+                  <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} disabled={uploadingLogo} />
+                  {uploadingLogo ? <Loader2 size={18} className="animate-spin text-primary" /> : <Upload size={18} className="text-primary" />}
+                  <span className="font-bold text-sm">{uploadingLogo ? 'Mengupload...' : 'Upload Logo'}</span>
+                </label>
+                {settings.logo_url && (
+                  <button type="button" onClick={handleDeleteLogo} disabled={uploadingLogo} className="flex items-center gap-2 text-sm text-red-400 hover:bg-red-500/10 px-4 py-2 rounded-xl transition-all"><Trash2 size={14} /> Hapus Logo</button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Header & Footer Struk */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-5 bg-white/5 border border-white/10 rounded-2xl space-y-3">
+              <p className="font-bold text-sm">Header Struk</p>
+              <p className="text-xs text-gray-500">Info yang tampil di bagian atas struk (otomatis dari Profil Bisnis: nama, alamat, telepon)</p>
+              <div className="p-4 bg-white/5 rounded-xl font-mono text-xs space-y-1">
+                <p className="font-bold text-center uppercase">{settings.name || 'Nama Toko'}</p>
+                <p className="text-center text-gray-500">{settings.address || 'Alamat toko'}</p>
+                <p className="text-center text-gray-500">{settings.phone || 'No. Telepon'}</p>
+              </div>
+            </div>
+            <div className="p-5 bg-white/5 border border-white/10 rounded-2xl space-y-3">
+              <p className="font-bold text-sm">Footer Struk</p>
+              <p className="text-xs text-gray-500">Pesan yang muncul di bawah struk</p>
+              <textarea className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-primary h-24 resize-none" placeholder="Terima Kasih Atas Kunjungan Anda" value={settings.receipt_footer || ''} onChange={(e) => setSettings({...settings, receipt_footer: e.target.value})} />
+            </div>
+          </div>
+
+          {/* Preview Struk Button */}
+          <button type="button" onClick={() => setShowReceiptPreview(true)} className="w-full flex items-center justify-center gap-2 py-4 bg-white/5 border border-white/10 rounded-2xl font-bold text-sm hover:bg-white/10 transition-all">
+            <Eye size={18} /> Preview Struk
+          </button>
+        </section>
+
         <div className="flex justify-end"><button type="submit" disabled={saving} className="premium-button bg-primary text-white px-12 py-4">{saving ? <Loader2 className="animate-spin" /> : <Save size={20} />} Simpan Semua Perubahan</button></div>
       </form>
       </div>
@@ -324,6 +641,40 @@ const SettingsPage = () => {
               <div><label className="text-xs font-bold text-gray-400 uppercase">Role</label><select className="w-full bg-gray-100 rounded-xl py-3 px-4 mt-1" value={newUser.role} onChange={(e) => setNewUser({...newUser, role: e.target.value})}><option value="cashier">Kasir / Staf</option><option value="owner">Manajer Cabang</option></select></div>
               <button className="w-full bg-primary text-white py-4 rounded-2xl font-bold mt-4">Daftarkan Karyawan</button>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Receipt Preview Modal */}
+      {showReceiptPreview && (
+        <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+          <div className="bg-white text-gray-800 w-full max-w-xs rounded-3xl shadow-2xl animate-in zoom-in overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <h3 className="font-bold text-sm">Preview Struk ({settings.receipt_paper_size || '58mm'})</h3>
+              <button onClick={() => setShowReceiptPreview(false)}><X size={20} /></button>
+            </div>
+            <div className="px-6 py-5 font-mono text-xs leading-relaxed" style={{maxHeight: '70vh', overflowY: 'auto'}}>
+              {settings.logo_url && <div className="text-center mb-3"><img src={settings.logo_url} alt="Logo" className="h-12 mx-auto object-contain grayscale" /></div>}
+              <p className="text-center font-bold text-sm uppercase">{settings.name || 'NAMA TOKO'}</p>
+              <p className="text-center text-[10px] text-gray-500">{settings.address || 'Alamat toko'}</p>
+              <p className="text-center text-[10px] text-gray-500">{settings.phone || ''}</p>
+              <div className="border-t border-dashed border-gray-300 my-3"></div>
+              <div className="flex justify-between text-[10px]"><span>ID:</span><span>#PREVIEW001</span></div>
+              <div className="flex justify-between text-[10px]"><span>Waktu:</span><span>{new Date().toLocaleString('id-ID', {hour:'2-digit',minute:'2-digit'})}</span></div>
+              <div className="flex justify-between text-[10px]"><span>Kasir:</span><span>Staff</span></div>
+              <div className="border-t border-dashed border-gray-300 my-3"></div>
+              <div className="space-y-2">
+                <div><p className="font-bold text-[11px]">Kopi Susu Gula Aren</p><div className="flex justify-between text-[10px]"><span>2 x 18.000</span><span>36.000</span></div></div>
+                <div><p className="font-bold text-[11px]">Matcha Latte</p><div className="flex justify-between text-[10px]"><span>1 x 22.000</span><span>22.000</span></div></div>
+              </div>
+              <div className="border-t border-dashed border-gray-300 my-3"></div>
+              <div className="flex justify-between font-bold text-sm"><span>TOTAL</span><span>Rp 58.000</span></div>
+              <div className="flex justify-between text-[10px]"><span>Metode</span><span>Cash</span></div>
+              <div className="flex justify-between text-[10px]"><span>Bayar</span><span>100.000</span></div>
+              <div className="flex justify-between text-[10px]"><span>Kembali</span><span>42.000</span></div>
+              <div className="border-t border-dashed border-gray-300 my-3"></div>
+              <p className="text-center text-[10px] font-bold whitespace-pre-wrap">{settings.receipt_footer || 'Terima Kasih'}</p>
+              <p className="text-center text-[8px] text-gray-400 mt-1">Powered by SaaS POS</p>
+            </div>
           </div>
         </div>
       )}

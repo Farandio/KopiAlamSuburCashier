@@ -16,6 +16,11 @@ CREATE TABLE IF NOT EXISTS public.tenants (
     bank_account_name TEXT,
     bank_account_number TEXT,
     qris_enabled BOOLEAN DEFAULT true,
+    qris_image_url TEXT,
+    logo_url TEXT,
+    receipt_footer TEXT DEFAULT 'Terima Kasih',
+    auto_print BOOLEAN DEFAULT false,
+    plan_name TEXT DEFAULT 'Trial',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -186,3 +191,43 @@ DROP POLICY IF EXISTS "Shifts insert policy" ON public.shifts;
 CREATE POLICY "Shifts insert policy" ON public.shifts FOR INSERT WITH CHECK (tenant_id = public.get_auth_tenant_id());
 DROP POLICY IF EXISTS "Shifts update policy" ON public.shifts;
 CREATE POLICY "Shifts update policy" ON public.shifts FOR UPDATE USING (tenant_id = public.get_auth_tenant_id());
+
+-- ==========================================
+-- SUPABASE STORAGE: QRIS Images Bucket
+-- ==========================================
+-- Buat bucket (jalankan sekali saja)
+INSERT INTO storage.buckets (id, name, public) 
+VALUES ('qris-images', 'qris-images', true)
+ON CONFLICT (id) DO NOTHING;
+
+-- Policy: User yang login bisa UPLOAD gambar ke folder tenant_id mereka
+DROP POLICY IF EXISTS "Auth users can upload qris" ON storage.objects;
+CREATE POLICY "Auth users can upload qris" ON storage.objects
+  FOR INSERT WITH CHECK (
+    bucket_id = 'qris-images' 
+    AND auth.role() = 'authenticated'
+    AND (storage.foldername(name))[1] = public.get_auth_tenant_id()::text
+  );
+
+-- Policy: Siapa saja bisa MELIHAT gambar QRIS (public bucket)
+DROP POLICY IF EXISTS "Public can view qris" ON storage.objects;
+CREATE POLICY "Public can view qris" ON storage.objects
+  FOR SELECT USING (bucket_id = 'qris-images');
+
+-- Policy: User yang login bisa UPDATE gambar di folder tenant mereka
+DROP POLICY IF EXISTS "Auth users can update qris" ON storage.objects;
+CREATE POLICY "Auth users can update qris" ON storage.objects
+  FOR UPDATE USING (
+    bucket_id = 'qris-images' 
+    AND auth.role() = 'authenticated'
+    AND (storage.foldername(name))[1] = public.get_auth_tenant_id()::text
+  );
+
+-- Policy: User yang login bisa HAPUS gambar di folder tenant mereka
+DROP POLICY IF EXISTS "Auth users can delete qris" ON storage.objects;
+CREATE POLICY "Auth users can delete qris" ON storage.objects
+  FOR DELETE USING (
+    bucket_id = 'qris-images' 
+    AND auth.role() = 'authenticated'
+    AND (storage.foldername(name))[1] = public.get_auth_tenant_id()::text
+  );

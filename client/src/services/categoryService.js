@@ -18,9 +18,12 @@ class CategoryService {
     return data;
   }
 
-  async addCategory(name) {
+  async addCategory(nameOrObj) {
     const user = authService.getCurrentUser();
     if (!user || !user.tenant_id) throw new Error("Not authorized");
+
+    // Support both addCategory('Kopi') and addCategory({ name: 'Kopi' })
+    const name = typeof nameOrObj === 'object' ? nameOrObj.name : nameOrObj;
 
     const { data, error } = await supabase
       .from('categories')
