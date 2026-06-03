@@ -5,10 +5,10 @@ const customerService = {
   // Get all customers for the current tenant
   getCustomers: async () => {
     try {
-      const session = await authService.getSession();
-      if (!session) throw new Error('No session');
+      const user = authService.getCurrentUser();
+      if (!user) throw new Error('No session');
 
-      const tenantId = session.user.user_metadata.tenant_id;
+      const tenantId = user.tenant_id || user.user_metadata?.tenant_id;
       if (!tenantId) throw new Error('No tenant ID');
 
       const { data, error } = await supabase
@@ -28,10 +28,10 @@ const customerService = {
   // Get active customers
   getActiveCustomers: async () => {
     try {
-      const session = await authService.getSession();
-      if (!session) throw new Error('No session');
+      const user = authService.getCurrentUser();
+      if (!user) throw new Error('No session');
 
-      const tenantId = session.user.user_metadata.tenant_id;
+      const tenantId = user.tenant_id || user.user_metadata?.tenant_id;
       if (!tenantId) throw new Error('No tenant ID');
 
       const { data, error } = await supabase
@@ -52,15 +52,18 @@ const customerService = {
   // Add a new customer
   addCustomer: async (customerData) => {
     try {
-      const session = await authService.getSession();
-      if (!session) throw new Error('No session');
+      const user = authService.getCurrentUser();
+      if (!user) throw new Error('No session');
 
-      const tenantId = session.user.user_metadata.tenant_id;
+      const tenantId = user.tenant_id || user.user_metadata?.tenant_id;
       if (!tenantId) throw new Error('No tenant ID');
+
+      const payload = { ...customerData, tenant_id: tenantId };
+      if (payload.birth_date === '') payload.birth_date = null;
 
       const { data, error } = await supabase
         .from('customers')
-        .insert([{ ...customerData, tenant_id: tenantId }])
+        .insert([payload])
         .select()
         .single();
 
@@ -75,9 +78,12 @@ const customerService = {
   // Update a customer
   updateCustomer: async (id, customerData) => {
     try {
+      const payload = { ...customerData };
+      if (payload.birth_date === '') payload.birth_date = null;
+
       const { data, error } = await supabase
         .from('customers')
-        .update(customerData)
+        .update(payload)
         .eq('id', id)
         .select()
         .single();

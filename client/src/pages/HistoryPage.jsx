@@ -6,8 +6,12 @@ import {
   Search, Calendar, ChevronRight, FileText, 
   Loader2, X, Printer, Download,
   ArrowLeft, Plus,
-  TrendingUp, TrendingDown, DollarSign, SlidersHorizontal, Receipt
+  TrendingUp, TrendingDown, DollarSign, SlidersHorizontal, Receipt, PieChart as PieChartIcon
 } from 'lucide-react';
+import { 
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer,
+  PieChart, Pie, Cell, LineChart, Line
+} from 'recharts';
 
 const HistoryPage = () => {
   const [activeTab, setActiveTab] = useState('transaksi'); // 'transaksi' | 'pengeluaran' | 'laporan'
@@ -72,6 +76,48 @@ const HistoryPage = () => {
   const totalIncome = useMemo(() => filteredTransactions.reduce((sum, tx) => sum + (tx.total_amount || 0), 0), [filteredTransactions]);
   const totalExpense = useMemo(() => filteredExpenses.reduce((sum, ex) => sum + (ex.amount || 0), 0), [filteredExpenses]);
   const netProfit = totalIncome - totalExpense;
+
+  const analyticsData = useMemo(() => {
+    // 1. Daily Trend
+    const dailyMap = {};
+    const addToDaily = (dateString, type, amount) => {
+      if (!dateString) return;
+      const d = new Date(dateString);
+      if (isNaN(d.getTime())) return;
+      const isoDate = d.toISOString().split('T')[0];
+      const displayDate = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+      if (!dailyMap[isoDate]) dailyMap[isoDate] = { isoDate, name: displayDate, Pemasukan: 0, Pengeluaran: 0 };
+      dailyMap[isoDate][type] += amount;
+    };
+    
+    filteredTransactions.forEach(tx => addToDaily(tx.created_at, 'Pemasukan', tx.total_amount || 0));
+    filteredExpenses.forEach(ex => addToDaily(ex.expense_date, 'Pengeluaran', ex.amount || 0));
+    
+    const dailyTrend = Object.values(dailyMap).sort((a, b) => a.isoDate.localeCompare(b.isoDate)).slice(-14); // Last 14 days
+
+    // 2. Top Products
+    const productMap = {};
+    filteredTransactions.forEach(tx => {
+      tx.items?.forEach(item => {
+        if (!productMap[item.name]) productMap[item.name] = { name: item.name, Terjual: 0, Pendapatan: 0 };
+        productMap[item.name].Terjual += item.quantity;
+        productMap[item.name].Pendapatan += item.quantity * item.price_at_time;
+      });
+    });
+    const topProducts = Object.values(productMap).sort((a, b) => b.Terjual - a.Terjual).slice(0, 5);
+
+    // 3. Expense by Category
+    const expCatMap = {};
+    filteredExpenses.forEach(ex => {
+      if (!expCatMap[ex.category]) expCatMap[ex.category] = { name: ex.category, value: 0 };
+      expCatMap[ex.category].value += ex.amount || 0;
+    });
+    const expenseCategories = Object.values(expCatMap).sort((a, b) => b.value - a.value);
+
+    return { dailyTrend, topProducts, expenseCategories };
+  }, [filteredTransactions, filteredExpenses]);
+
+  const COLORS = ['#8B4513', '#A0522D', '#CD853F', '#DEB887', '#D2B48C'];
 
   const handleAddExpense = async (e) => {
     e.preventDefault();
@@ -384,10 +430,75 @@ const HistoryPage = () => {
                   </div>
                 </div>
 
-                <div className="glass-card p-8 text-center text-theme-secondary">
-                  <SlidersHorizontal size={48} className="mx-auto mb-4 opacity-50" />
-                  <p className="font-bold">Analisis Lebih Dalam Tersedia Segera</p>
-                  <p className="text-sm">Grafik dan tren bulanan sedang dikembangkan.</p>
+                {/* CHARTS SECTION */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Daily Trend */}
+                  <div className="glass-card p-6 lg:col-span-2">
+                    <h4 className="font-bold mb-6 flex items-center gap-2"><TrendingUp size={18} className="text-primary"/> Tren Pemasukan & Pengeluaran</h4>
+                    <div className="h-[300px] w-full">
+                      {analyticsData.dailyTrend.length > 0 ? (
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={analyticsData.dailyTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="#ffffff15" vertical={false} />
+                            <XAxis dataKey="name" tick={{fill: '#888', fontSize: 12}} axisLine={false} tickLine={false} />
+                            <YAxis tick={{fill: '#888', fontSize: 12}} axisLine={false} tickLine={false} tickFormatter={(value) => `Rp${value >= 1000 ? (value/1000)+'k' : value}`} />
+                            <RechartsTooltip cursor={{fill: '#ffffff0a'}} contentStyle={{backgroundColor: '#1f1f1f', borderColor: '#333', borderRadius: '12px'}} itemStyle={{color: '#fff'}} formatter={(value) => `Rp ${value.toLocaleString()}`} />
+                            <Legend wrapperStyle={{fontSize: '12px', paddingTop: '10px'}} />
+                            <Bar dataKey="Pemasukan" fill="#22c55e" radius={[4, 4, 0, 0]} barSize={30} />
+                            <Bar dataKey="Pengeluaran" fill="#ef4444" radius={[4, 4, 0, 0]} barSize={30} />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      ) : (
+                        <div className="h-full flex flex-col items-center justify-center text-theme-secondary opacity-50"><SlidersHorizontal size={32} className="mb-2"/> <p className="text-sm">Data tidak cukup untuk grafik</p></div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Top Products */}
+                  <div className="glass-card p-6">
+                    <h4 className="font-bold mb-6 flex items-center gap-2"><PieChartIcon size={18} className="text-primary"/> 5 Produk Terlaris</h4>
+                    <div className="h-[250px] w-full">
+                      {analyticsData.topProducts.length > 0 ? (
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={analyticsData.topProducts} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="#ffffff15" horizontal={false} />
+                            <XAxis type="number" hide />
+                            <YAxis dataKey="name" type="category" tick={{fill: '#888', fontSize: 12}} axisLine={false} tickLine={false} width={100} />
+                            <RechartsTooltip cursor={{fill: '#ffffff0a'}} contentStyle={{backgroundColor: '#1f1f1f', borderColor: '#333', borderRadius: '12px'}} formatter={(value) => `${value} Terjual`} />
+                            <Bar dataKey="Terjual" fill="#8B4513" radius={[0, 4, 4, 0]} barSize={20}>
+                              {analyticsData.topProducts.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                              ))}
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                      ) : (
+                        <div className="h-full flex flex-col items-center justify-center text-theme-secondary opacity-50"><SlidersHorizontal size={32} className="mb-2"/> <p className="text-sm">Belum ada penjualan</p></div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Expense by Category */}
+                  <div className="glass-card p-6">
+                    <h4 className="font-bold mb-6 flex items-center gap-2"><TrendingDown size={18} className="text-red-500"/> Pengeluaran per Kategori</h4>
+                    <div className="h-[250px] w-full">
+                      {analyticsData.expenseCategories.length > 0 ? (
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Pie data={analyticsData.expenseCategories} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value" stroke="none">
+                              {analyticsData.expenseCategories.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={['#ef4444', '#f97316', '#eab308', '#3b82f6', '#8b5cf6'][index % 5]} />
+                              ))}
+                            </Pie>
+                            <RechartsTooltip contentStyle={{backgroundColor: '#1f1f1f', borderColor: '#333', borderRadius: '12px'}} formatter={(value) => `Rp ${value.toLocaleString()}`} />
+                            <Legend wrapperStyle={{fontSize: '12px'}} />
+                          </PieChart>
+                        </ResponsiveContainer>
+                      ) : (
+                        <div className="h-full flex flex-col items-center justify-center text-theme-secondary opacity-50"><SlidersHorizontal size={32} className="mb-2"/> <p className="text-sm">Belum ada pengeluaran</p></div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

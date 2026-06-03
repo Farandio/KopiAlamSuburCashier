@@ -142,7 +142,14 @@ const SettingsPage = () => {
   };
 
   const fetchSettings = async () => {
-    try { const data = await tenantService.getSettings(); setSettings(data); } catch (err) {} finally { setLoading(false); }
+    try { 
+      const data = await tenantService.getSettings(); 
+      if (data) {
+        setSettings(data);
+      } else {
+        setSettings({ name: '', address: '', phone: '', tax_rate: 0, currency: 'IDR', bank_name: '', bank_account_name: '', bank_account_number: '', qris_enabled: 1, qris_image_url: '', auto_print: 0, logo_url: '', receipt_footer: 'Terima Kasih', receipt_paper_size: '58mm' });
+      }
+    } catch (err) {} finally { setLoading(false); }
   };
 
   const fetchUsers = async () => { 

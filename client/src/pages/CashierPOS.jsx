@@ -468,7 +468,7 @@ const CashierPOS = () => {
             )}
           </div>
 
-          <div className="p-5 bg-theme-surface-soft border-t border-theme-border-soft">
+          <div className="p-5 bg-theme-surface-soft border-t border-theme-border-soft shrink-0 max-h-[50vh] overflow-y-auto scrollbar-hide">
             {/* Payment Method Selector */}
             <div className="mb-6">
                 <p className="text-sm font-bold text-theme-secondary mb-3">Metode Pembayaran</p>
@@ -546,7 +546,7 @@ const CashierPOS = () => {
                           onClick={() => {
                             setQrisStatus('paid');
                             audioService.playSuccess();
-                            try { Haptics.impact({ style: ImpactStyle.Medium }); } catch(e) {}
+                            Haptics.impact({ style: ImpactStyle.Medium }).catch(() => {});
                           }}
                           className="w-full py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-bold text-sm transition-all active:scale-95 flex items-center justify-center gap-2"
                         >
@@ -607,11 +607,11 @@ const CashierPOS = () => {
               <div className="flex justify-between items-center py-2 border-b border-theme-border-soft border-dashed mb-2">
                 <span className="text-theme-muted">Pelanggan</span>
                 {selectedCustomer ? (
-                  <button onClick={() => setShowCustomerPicker(true)} className="flex items-center gap-2 bg-blue-500/10 text-blue-400 px-3 py-1.5 rounded-lg hover:bg-blue-500/20 transition-all group">
+                  <div onClick={() => setShowCustomerPicker(true)} className="flex items-center gap-2 bg-blue-500/10 text-blue-400 px-3 py-1.5 rounded-lg hover:bg-blue-500/20 transition-all group cursor-pointer">
                     <UserCircle size={16} />
                     <span className="text-sm font-bold truncate max-w-[100px]">{selectedCustomer.name}</span>
                     <button onClick={(e) => { e.stopPropagation(); setSelectedCustomer(null); }} className="ml-1 opacity-50 hover:opacity-100 hover:text-white"><XIcon size={14} /></button>
-                  </button>
+                  </div>
                 ) : (
                   <button onClick={() => setShowCustomerPicker(true)} className="flex items-center gap-2 bg-theme-surface-soft text-gray-300 px-3 py-1.5 rounded-lg hover:bg-theme-surface-strong transition-all text-sm font-bold">
                     <Plus size={16} /> Pilih
