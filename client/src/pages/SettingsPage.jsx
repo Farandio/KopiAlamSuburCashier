@@ -43,7 +43,8 @@ import {
   Receipt,
   Percent,
   Tag,
-  UserCircle
+  UserCircle,
+  ChevronRight
 } from 'lucide-react';
 
 const TABS = [
@@ -94,6 +95,7 @@ const SettingsPage = () => {
   // Printer
   const [printerStatus, setPrinterStatus] = useState(printerService.getStatus());
   const [connectingPrinter, setConnectingPrinter] = useState(false);
+  const [showConnectPrinterModal, setShowConnectPrinterModal] = useState(false);
 
   useEffect(() => {
     const unsub = printerService.onStatusChange(setPrinterStatus);
@@ -578,24 +580,9 @@ const SettingsPage = () => {
               </div>
             ) : (
               <div className="flex gap-2">
-                {printerService.isBluetoothSupported() && (
-                  <button type="button" disabled={connectingPrinter} onClick={async () => {
-                    setConnectingPrinter(true);
-                    try { await printerService.connectBluetooth(); } catch(e) { alert(e.message); }
-                    finally { setConnectingPrinter(false); }
-                  }} className="px-4 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all flex items-center gap-2 disabled:opacity-50">
-                    <Bluetooth size={14} /> {connectingPrinter ? 'Mencari...' : 'Bluetooth'}
-                  </button>
-                )}
-                {printerService.isUsbSupported() && (
-                  <button type="button" disabled={connectingPrinter} onClick={async () => {
-                    setConnectingPrinter(true);
-                    try { await printerService.connectUsb(); } catch(e) { alert(e.message); }
-                    finally { setConnectingPrinter(false); }
-                  }} className="px-4 py-2.5 bg-theme-surface-strong border border-theme-border-strong rounded-xl text-xs font-bold hover:bg-theme-surface-stronger transition-all flex items-center gap-2 disabled:opacity-50">
-                    <Usb size={14} /> USB
-                  </button>
-                )}
+                <button type="button" onClick={() => setShowConnectPrinterModal(true)} className="px-5 py-3 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all flex items-center gap-2">
+                  <Printer size={16} /> Hubungkan Printer
+                </button>
               </div>
             )}
           </div>
@@ -1000,6 +987,72 @@ const SettingsPage = () => {
               <div className="border-t border-dashed border-gray-300 my-3"></div>
               <p className="text-center text-[10px] font-bold whitespace-pre-wrap">{settings.receipt_footer || 'Terima Kasih'}</p>
               <p className="text-center text-[8px] text-theme-muted mt-1">Powered by SaaS POS</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Hubungkan Printer */}
+      {showConnectPrinterModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in">
+          <div className="bg-theme-surface-solid border border-theme-border-strong rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl animate-scale-up">
+            <div className="p-6 border-b border-theme-border-strong flex items-center justify-between">
+              <h3 className="text-xl font-bold">Pilih Tipe Koneksi</h3>
+              <button onClick={() => setShowConnectPrinterModal(false)} className="p-2 bg-theme-surface-soft hover:bg-theme-surface-strong rounded-full transition-all text-theme-secondary"><X size={20} /></button>
+            </div>
+            
+            <div className="p-6 space-y-4">
+              <p className="text-sm text-theme-secondary mb-4 text-center">Bagaimana Anda ingin menyambungkan printer ke perangkat ini?</p>
+              
+              <button 
+                type="button" 
+                disabled={connectingPrinter} 
+                onClick={async () => {
+                  setConnectingPrinter(true);
+                  try { 
+                    await printerService.connectBluetooth(); 
+                    setShowConnectPrinterModal(false);
+                  } catch(e) { alert(e.message); }
+                  finally { setConnectingPrinter(false); }
+                }} 
+                className="w-full p-4 bg-blue-600/10 border border-blue-600/20 hover:bg-blue-600/20 rounded-2xl transition-all flex items-center justify-between group disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center text-white">
+                    {connectingPrinter ? <Loader2 size={24} className="animate-spin" /> : <Bluetooth size={24} />}
+                  </div>
+                  <div className="text-left">
+                    <p className="font-bold text-blue-500 text-lg">Bluetooth</p>
+                    <p className="text-xs text-blue-500/70">Printer Wireless/Portable</p>
+                  </div>
+                </div>
+                <ChevronRight size={20} className="text-blue-500 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+              </button>
+              
+              <button 
+                type="button" 
+                disabled={connectingPrinter} 
+                onClick={async () => {
+                  setConnectingPrinter(true);
+                  try { 
+                    await printerService.connectUsb(); 
+                    setShowConnectPrinterModal(false);
+                  } catch(e) { alert(e.message); }
+                  finally { setConnectingPrinter(false); }
+                }} 
+                className="w-full p-4 bg-theme-surface-soft border border-theme-border-strong hover:bg-theme-surface-strong rounded-2xl transition-all flex items-center justify-between group disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-theme-surface-stronger rounded-xl flex items-center justify-center text-theme-muted">
+                    {connectingPrinter ? <Loader2 size={24} className="animate-spin" /> : <Usb size={24} />}
+                  </div>
+                  <div className="text-left">
+                    <p className="font-bold text-lg">Kabel USB</p>
+                    <p className="text-xs text-theme-secondary">Printer Thermal Desktop</p>
+                  </div>
+                </div>
+                <ChevronRight size={20} className="text-theme-secondary opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+              </button>
             </div>
           </div>
         </div>

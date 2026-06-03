@@ -23,9 +23,9 @@ function App() {
     const currentUser = authService.getCurrentUser()
     if (currentUser) {
       setUser(currentUser)
-      // Set initial view based on role: Owners go to owner dashboard (if web), cashiers always go to POS
+      // Set initial view based on role: Owners go to owner dashboard, cashiers always go to POS
       if (currentUser.role === 'owner') {
-        setView(isNative ? 'cashier' : 'owner')
+        setView('owner')
       } else {
         setView('cashier')
       }
@@ -38,7 +38,7 @@ function App() {
         onLoginSuccess={(userData) => {
           setUser(userData)
           if (userData.role === 'owner') {
-            setView(isNative ? 'cashier' : 'owner')
+            setView('owner')
           } else {
             setView('cashier')
           }

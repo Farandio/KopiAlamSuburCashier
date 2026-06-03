@@ -107,10 +107,10 @@ const MainLayout = ({ user, currentView, setView, children }) => {
   const navItems = [
     { id: 'cashier', label: 'Kasir POS', icon: Calculator, roles: ['owner', 'admin', 'cashier', 'staff'], showNative: true },
     { id: 'kitchen', label: 'Kitchen KDS', icon: Coffee, roles: ['owner', 'admin', 'cashier', 'staff'], showNative: true },
-    { id: 'owner', label: 'Dashboard', icon: LayoutDashboard, roles: ['owner'], showNative: false },
-    { id: 'products', label: 'Inventory', icon: Package, roles: ['owner', 'admin'], showNative: false },
+    { id: 'owner', label: 'Dashboard', icon: LayoutDashboard, roles: ['owner'], showNative: true },
+    { id: 'products', label: 'Inventory', icon: Package, roles: ['owner', 'admin'], showNative: true },
     { id: 'history', label: 'Riwayat', icon: History, roles: ['owner', 'admin', 'cashier', 'staff'], showNative: true },
-    { id: 'settings', label: 'Pengaturan', icon: Settings, roles: ['owner'], showNative: false },
+    { id: 'settings', label: 'Pengaturan', icon: Settings, roles: ['owner'], showNative: true },
   ];
 
   const handleLogout = () => {
