@@ -115,6 +115,31 @@ class UserService {
     }
     return { success: true };
   }
+
+  async updateProfile(id, data) {
+    const { error } = await supabase
+      .from('profiles')
+      .update(data)
+      .eq('id', id);
+
+    if (error) {
+      console.error("Error updating profile:", error);
+      throw new Error(error.message);
+    }
+    return { success: true };
+  }
+
+  async updatePassword(newPassword) {
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword
+    });
+
+    if (error) {
+      console.error("Error updating password:", error);
+      throw new Error(error.message);
+    }
+    return { success: true };
+  }
 }
 
 export default new UserService();

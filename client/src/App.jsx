@@ -6,6 +6,7 @@ import InventoryPage from './pages/InventoryPage'
 import HistoryPage from './pages/HistoryPage'
 import SettingsPage from './pages/SettingsPage'
 import LoginPage from './pages/LoginPage'
+import AccountPage from './pages/AccountPage'
 import MainLayout from './components/MainLayout'
 import authService from './services/authService'
 
@@ -50,8 +51,8 @@ function App() {
   
   // Robust Route Guard: Cashiers/Staff can only access POS, Kitchen, and History
   const allowedViews = isOwner 
-    ? ['cashier', 'kitchen', 'owner', 'products', 'history', 'settings'] 
-    : ['cashier', 'kitchen', 'history']
+    ? ['cashier', 'kitchen', 'owner', 'products', 'history', 'settings', 'account'] 
+    : ['cashier', 'kitchen', 'history', 'account']
     
   const safeView = allowedViews.includes(view) ? view : 'cashier'
 
@@ -63,6 +64,7 @@ function App() {
       {isOwner && safeView === 'products' && <InventoryPage />}
       {safeView === 'history' && <HistoryPage />}
       {isOwner && safeView === 'settings' && <SettingsPage />}
+      {safeView === 'account' && <AccountPage setView={setView} />}
     </MainLayout>
   )
 }

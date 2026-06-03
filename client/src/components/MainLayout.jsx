@@ -261,15 +261,22 @@ const MainLayout = ({ user, currentView, setView, children }) => {
               {theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
             </button>
 
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center font-bold text-white">
+            <button 
+              onClick={() => {
+                setView('account');
+                setIsSidebarOpen(false);
+              }}
+              className="w-full flex items-center gap-3 mb-6 p-2 -ml-2 rounded-2xl hover:bg-theme-surface-soft transition-all text-left"
+            >
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center font-bold text-white shrink-0">
                 {(user?.name || user?.email || 'U').charAt(0).toUpperCase()}
               </div>
-              <div className="overflow-hidden">
+              <div className="overflow-hidden flex-1">
                 <p className="font-bold truncate">{user?.name || user?.email || 'Unknown User'}</p>
                 <p className="text-xs text-theme-secondary truncate capitalize">{user?.role || 'User'}</p>
               </div>
-            </div>
+              <ChevronRight size={16} className="text-theme-secondary" />
+            </button>
             <button 
               onClick={handleLogout}
               className="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-red-400 hover:bg-red-400/10 transition-all font-semibold"

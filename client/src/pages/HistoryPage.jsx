@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import transactionService from '../services/transactionService';
 import tenantService from '../services/tenantService';
+import productService from '../services/productService';
 import expenseService from '../services/expenseService';
 import { 
   Search, Calendar, ChevronRight, FileText, 
   Loader2, X, Printer, Download,
   ArrowLeft, Plus,
-  TrendingUp, TrendingDown, DollarSign, SlidersHorizontal, Receipt, PieChart as PieChartIcon
+  TrendingUp, TrendingDown, DollarSign, SlidersHorizontal, Receipt, PieChart as PieChartIcon,
+  AlertCircle, CreditCard, ChevronDown, ChevronUp, PackageX
 } from 'lucide-react';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer,
@@ -18,6 +20,7 @@ const HistoryPage = () => {
   
   const [transactions, setTransactions] = useState([]);
   const [expenses, setExpenses] = useState([]);
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tenantSettings, setTenantSettings] = useState(null);
 
@@ -40,12 +43,14 @@ const HistoryPage = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [txData, exData] = await Promise.all([
+      const [txData, exData, prData] = await Promise.all([
         transactionService.getTransactions(),
-        expenseService.getExpenses()
+        expenseService.getExpenses(),
+        productService.getProducts()
       ]);
       setTransactions(txData);
       setExpenses(exData);
+      setProducts(prData);
     } catch (error) {
       console.error('Failed to fetch data');
     } finally {
@@ -114,8 +119,57 @@ const HistoryPage = () => {
     });
     const expenseCategories = Object.values(expCatMap).sort((a, b) => b.value - a.value);
 
-    return { dailyTrend, topProducts, expenseCategories };
-  }, [filteredTransactions, filteredExpenses]);
+    // 4. Least Selling Products
+    const productSalesMap = {};
+    products.forEach(p => {
+      if (p.is_active) {
+        let catName = 'Tanpa Kategori';
+        if (p.category) {
+          if (typeof p.category === 'string') {
+            try {
+              const parsed = JSON.parse(p.category);
+              catName = parsed.name || p.category;
+            } catch {
+              catName = p.category;
+            }
+          } else if (typeof p.category === 'object' && p.category.name) {
+            catName = p.category.name;
+          } else {
+            catName = String(p.category);
+          }
+        }
+        productSalesMap[p.name] = { id: p.id, name: p.name, category: catName, price: p.price, Terjual: 0, Pendapatan: 0 };
+      }
+    });
+
+    filteredTransactions.forEach(tx => {
+      tx.items?.forEach(item => {
+        if (!productSalesMap[item.name]) {
+           productSalesMap[item.name] = { name: item.name, category: 'Lainnya', price: item.price_at_time, Terjual: 0, Pendapatan: 0 };
+        }
+        productSalesMap[item.name].Terjual += item.quantity;
+        productSalesMap[item.name].Pendapatan += item.quantity * item.price_at_time;
+      });
+    });
+    const leastSellingProducts = Object.values(productSalesMap).sort((a, b) => a.Terjual - b.Terjual).slice(0, 10);
+    const bestSellingProducts = Object.values(productSalesMap).sort((a, b) => b.Terjual - a.Terjual).slice(0, 10);
+
+    // 5. Low Stock Products
+    const lowStockProducts = products.filter(p => p.is_active && p.stock <= 5).sort((a, b) => a.stock - b.stock);
+
+    // 6. Payment Methods
+    const paymentMap = {};
+    filteredTransactions.forEach(tx => {
+      const method = tx.payment_method || 'lainnya';
+      const label = method === 'cash' ? 'Tunai' : method === 'qris' ? 'QRIS' : method === 'transfer' ? 'Transfer' : method === 'kasbon' ? 'Kasbon' : method;
+      if (!paymentMap[label]) paymentMap[label] = { name: label, transaksi: 0, revenue: 0, original_method: method };
+      paymentMap[label].transaksi += 1;
+      paymentMap[label].revenue += tx.total_amount || 0;
+    });
+    const paymentMethods = Object.values(paymentMap).sort((a, b) => b.revenue - a.revenue);
+
+    return { dailyTrend, topProducts, expenseCategories, leastSellingProducts, bestSellingProducts, lowStockProducts, paymentMethods };
+  }, [filteredTransactions, filteredExpenses, products]);
 
   const COLORS = ['#8B4513', '#A0522D', '#CD853F', '#DEB887', '#D2B48C'];
 
@@ -499,6 +553,168 @@ const HistoryPage = () => {
                       )}
                     </div>
                   </div>
+                </div>
+
+                {/* ADDITIONAL REPORTS SECTION */}
+                <div className="space-y-6">
+                  
+                  {/* Produk Paling Laku */}
+                  <div className="glass-card p-6">
+                    <div className="flex items-center justify-between mb-6">
+                      <h4 className="font-bold text-lg">Produk Paling Laku</h4>
+                      <div className="flex items-center gap-2">
+                        <span className="bg-blue-500/10 text-blue-500 text-xs font-bold px-3 py-1 rounded-full">10 Teratas</span>
+                        <ChevronUp size={20} className="text-theme-secondary" />
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      {analyticsData.bestSellingProducts.length > 0 ? (
+                        analyticsData.bestSellingProducts.map((prod, idx) => (
+                          <div key={idx} className="flex items-center justify-between p-4 bg-theme-surface-strong rounded-2xl">
+                            <div className="flex items-center gap-4">
+                              <div className="w-8 h-8 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold text-xs shrink-0">
+                                #{idx + 1}
+                              </div>
+                              <div>
+                                <p className="font-bold">{prod.name}</p>
+                                <p className="text-xs text-theme-secondary">{prod.category} • {prod.Terjual} Terjual</p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-bold">Rp{prod.Pendapatan.toLocaleString()}</p>
+                              <p className="text-[10px] text-theme-secondary">Rp{prod.price?.toLocaleString() || 0}/unit</p>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="py-8 flex flex-col items-center text-theme-secondary opacity-50">
+                          <PackageX size={32} className="mb-2"/>
+                          <p className="text-sm">Tidak ada data produk</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Produk Paling Tidak Laku */}
+                  <div className="glass-card p-6">
+                    <div className="flex items-center justify-between mb-6">
+                      <h4 className="font-bold text-lg">Produk Paling Tidak Laku</h4>
+                      <div className="flex items-center gap-2">
+                        <span className="bg-purple-500/10 text-purple-500 text-xs font-bold px-3 py-1 rounded-full">10 Terbawah</span>
+                        <ChevronUp size={20} className="text-theme-secondary" />
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      {analyticsData.leastSellingProducts.length > 0 ? (
+                        analyticsData.leastSellingProducts.map((prod, idx) => (
+                          <div key={idx} className="flex items-center justify-between p-4 bg-theme-surface-strong rounded-2xl">
+                            <div className="flex items-center gap-4">
+                              <div className="w-8 h-8 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold text-xs shrink-0">
+                                #{idx + 1}
+                              </div>
+                              <div>
+                                <p className="font-bold">{prod.name}</p>
+                                <p className="text-xs text-theme-secondary">{prod.category} • {prod.Terjual} Terjual</p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-bold">Rp{prod.Pendapatan.toLocaleString()}</p>
+                              <p className="text-[10px] text-theme-secondary">Rp{prod.price?.toLocaleString() || 0}/unit</p>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="py-8 flex flex-col items-center text-theme-secondary opacity-50">
+                          <PackageX size={32} className="mb-2"/>
+                          <p className="text-sm">Tidak ada data produk</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Stok Menipis */}
+                  <div className="glass-card p-6">
+                    <div className="flex items-center justify-between mb-6">
+                      <h4 className="font-bold text-lg">Stok Menipis</h4>
+                      <div className="flex items-center gap-2">
+                        <span className="bg-orange-500/10 text-orange-500 text-xs font-bold px-3 py-1 rounded-full">{analyticsData.lowStockProducts.length} Produk</span>
+                        <ChevronUp size={20} className="text-theme-secondary" />
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      {analyticsData.lowStockProducts.length > 0 ? (
+                        analyticsData.lowStockProducts.map((prod, idx) => (
+                          <div key={idx} className="flex items-center justify-between p-4 bg-theme-surface-strong rounded-2xl">
+                            <div className="flex items-center gap-4">
+                              <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-500 flex items-center justify-center shrink-0">
+                                <AlertCircle size={20} />
+                              </div>
+                              <div>
+                                <p className="font-bold">{prod.name}</p>
+                                <p className="text-xs text-theme-secondary">Sisa Stok: <span className="font-bold text-orange-500">{prod.stock}</span></p>
+                              </div>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="py-12 flex flex-col items-center justify-center text-theme-secondary">
+                          <PackageX size={48} className="mb-4 opacity-30" />
+                          <p className="font-semibold text-theme-main">Tidak ada produk stok menipis</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Metode Pembayaran */}
+                  <div className="glass-card p-6">
+                    <div className="flex items-center justify-between mb-6">
+                      <h4 className="font-bold text-lg">Metode Pembayaran</h4>
+                      <span className="bg-theme-surface-strong text-theme-secondary text-xs font-bold px-3 py-1 rounded-full">
+                        Periode: {filterDate ? new Date(filterDate).toLocaleDateString('id-ID', {day:'numeric', month:'short'}) : 'Semua Waktu'}
+                      </span>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      {analyticsData.paymentMethods.length > 0 ? (
+                        <>
+                          {analyticsData.paymentMethods.map((method, idx) => {
+                            const Icon = method.name === 'Tunai' ? DollarSign : method.name === 'QRIS' ? CreditCard : method.name === 'Transfer' ? TrendingUp : Receipt;
+                            const colorClass = method.name === 'Tunai' ? 'text-green-500 bg-green-500/10' : method.name === 'QRIS' ? 'text-blue-500 bg-blue-500/10' : method.name === 'Transfer' ? 'text-orange-500 bg-orange-500/10' : 'text-red-500 bg-red-500/10';
+                            return (
+                              <div key={idx} className="flex items-center justify-between p-4 bg-theme-surface-strong rounded-2xl">
+                                <div className="flex items-center gap-4">
+                                  <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${colorClass}`}>
+                                    <Icon size={18} />
+                                  </div>
+                                  <div>
+                                    <p className="font-bold">{method.name}</p>
+                                    <p className="text-xs text-theme-secondary">{method.transaksi} transaksi</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-4">
+                                  <p className="font-bold">Rp{method.revenue.toLocaleString()}</p>
+                                  <ChevronDown size={16} className="text-theme-secondary" />
+                                </div>
+                              </div>
+                            )
+                          })}
+                          <div className="pt-4 border-t border-theme-border-strong flex items-center justify-between">
+                            <p className="text-sm font-bold text-theme-secondary">Total Semua Metode</p>
+                            <p className="font-black text-lg">Rp{analyticsData.paymentMethods.reduce((sum, item) => sum + item.revenue, 0).toLocaleString()}</p>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="py-8 flex flex-col items-center text-theme-secondary opacity-50">
+                          <Receipt size={32} className="mb-2"/>
+                          <p className="text-sm">Belum ada transaksi</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  
                 </div>
               </div>
             )}

@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     tenant_id UUID REFERENCES public.tenants(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
+    whatsapp TEXT,
     role TEXT NOT NULL DEFAULT 'cashier',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
