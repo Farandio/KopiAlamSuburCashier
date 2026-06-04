@@ -21,7 +21,7 @@ import tenantService from '../services/tenantService';
 import transactionService from '../services/transactionService';
 import { Crown, AlertTriangle } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
-import logoImg from '../assets/ALAM SUBUR.jpeg';
+import logoImg from '../assets/ALAM_SUBUR.jpeg';
 
 const MainLayout = ({ user, currentView, setView, children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);

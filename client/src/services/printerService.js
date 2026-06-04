@@ -1,5 +1,8 @@
+import { Capacitor } from '@capacitor/core';
+import { BluetoothSerial } from '@bintangf/capacitor-bluetooth-serial';
+
 /**
- * Printer Service - Web Bluetooth & USB for ESC/POS Thermal Printers
+ * Printer Service - Web Bluetooth, Native Bluetooth & USB for ESC/POS Thermal Printers
  * Supports common 58mm/80mm receipt printers
  */
 
@@ -13,6 +16,20 @@ class PrinterService {
 
     // Restore connection info from localStorage
     this._savedInfo = JSON.parse(localStorage.getItem('printer_info') || 'null');
+    if (this._savedInfo && this._savedInfo.type === 'system') {
+      this.connectionType = 'system';
+    } else if (this._savedInfo && this._savedInfo.type === 'bluetooth-native') {
+      this.connectionType = 'bluetooth-native';
+      this.nativeAddress = this._savedInfo.address;
+    }
+  }
+
+  isNativePlatform() {
+    return Capacitor.isNativePlatform();
+  }
+
+  getPlatformName() {
+    return Capacitor.getPlatform();
   }
 
   // Subscribe to status changes
@@ -30,8 +47,14 @@ class PrinterService {
     if (this.connectionType === 'bluetooth' && this.characteristic) {
       return { connected: true, type: 'bluetooth', name: this.device?.name || 'Bluetooth Printer' };
     }
+    if (this.connectionType === 'bluetooth-native' && this.nativeAddress) {
+      return { connected: true, type: 'bluetooth', name: this._savedInfo?.name || 'Bluetooth Printer' };
+    }
     if (this.connectionType === 'usb' && this.usbDevice) {
       return { connected: true, type: 'usb', name: this.usbDevice.productName || 'USB Printer' };
+    }
+    if (this.connectionType === 'system') {
+      return { connected: true, type: 'system', name: 'Sistem Print Bawaan' };
     }
     return { connected: false, type: null, name: null };
   }
@@ -44,8 +67,52 @@ class PrinterService {
     return !!navigator.usb;
   }
 
-  // ==================== BLUETOOTH ====================
+  // ==================== BLUETOOTH NATIVE ====================
+  async scanBluetooth() {
+    if (!this.isNativePlatform()) throw new Error('Pemindaian native hanya didukung di Android/iOS');
+    try {
+      const result = await BluetoothSerial.scan();
+      return result.devices || [];
+    } catch (e) {
+      throw new Error('Gagal memindai perangkat Bluetooth. Pastikan Bluetooth aktif dan izin telah diberikan.');
+    }
+  }
+
+  async getPairedBluetooth() {
+    if (!this.isNativePlatform()) return [];
+    try {
+      const result = await BluetoothSerial.getPairedDevices();
+      return result.devices || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async connectNativeBluetooth(address, name) {
+    try {
+      await BluetoothSerial.connect({ address });
+      this.connectionType = 'bluetooth-native';
+      this.nativeAddress = address;
+      const info = {
+        type: 'bluetooth-native',
+        name: name || 'Bluetooth Printer',
+        address: address
+      };
+      this._savedInfo = info;
+      localStorage.setItem('printer_info', JSON.stringify(info));
+      this._notify();
+      return this.getStatus();
+    } catch (e) {
+      throw new Error('Gagal menghubungkan ke perangkat');
+    }
+  }
+
+  // ==================== BLUETOOTH WEB ====================
   async connectBluetooth() {
+    if (this.isNativePlatform()) {
+      throw new Error('Gunakan connectNativeBluetooth di platform Native');
+    }
+
     if (!navigator.bluetooth) {
       throw new Error('Bluetooth tidak didukung di browser ini. Gunakan Chrome/Edge.');
     }
@@ -130,6 +197,17 @@ class PrinterService {
     }
   }
 
+  // ==================== SYSTEM ====================
+  connectSystem() {
+    this.connectionType = 'system';
+    localStorage.setItem('printer_info', JSON.stringify({
+      type: 'system',
+      name: 'Sistem Print Bawaan'
+    }));
+    this._notify();
+    return this.getStatus();
+  }
+
   // ==================== USB ====================
   async connectUsb() {
     if (!navigator.usb) {
@@ -175,6 +253,9 @@ class PrinterService {
       if (this.connectionType === 'bluetooth' && this.device?.gatt?.connected) {
         this.device.gatt.disconnect();
       }
+      if (this.connectionType === 'bluetooth-native' && this.nativeAddress) {
+        await BluetoothSerial.disconnect({ address: this.nativeAddress });
+      }
       if (this.connectionType === 'usb' && this.usbDevice) {
         await this.usbDevice.close();
       }
@@ -184,12 +265,36 @@ class PrinterService {
     this.characteristic = null;
     this.usbDevice = null;
     this.connectionType = null;
+    this.nativeAddress = null;
+    this._savedInfo = null;
     localStorage.removeItem('printer_info');
     this._notify();
   }
 
   // ==================== PRINT ====================
   async printRaw(data) {
+    if (this.connectionType === 'system') {
+      this.printViaBrowser();
+      return;
+    }
+
+    if (this.connectionType === 'bluetooth-native' && this.nativeAddress) {
+      // BluetoothSerial on Android expects raw string for bytes, or array of bytes depending on fork.
+      // Usually converting Uint8Array to string via fromCharCode works if we don't mess up encoding, 
+      // but if the plugin takes string, it will be UTF-8 encoded by default in Java which might corrupt ESC/POS.
+      // We will map byte array to string using fromCharCode.
+      let str = "";
+      for (let i = 0; i < data.length; i++) {
+        str += String.fromCharCode(data[i]);
+      }
+      try {
+        await BluetoothSerial.write({ address: this.nativeAddress, value: str });
+      } catch (e) {
+        throw new Error('Gagal mencetak ke printer Bluetooth');
+      }
+      return;
+    }
+
     if (this.connectionType === 'bluetooth' && this.characteristic) {
       // Bluetooth has a max write size, chunk it
       const chunkSize = 100;
@@ -215,6 +320,11 @@ class PrinterService {
 
   // ESC/POS commands helper
   async printTestPage() {
+    if (this.connectionType === 'system') {
+      this.printViaBrowser();
+      return;
+    }
+
     const encoder = new TextEncoder();
     const ESC = 0x1B;
     const GS = 0x1D;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import authService from '../services/authService';
 import { Coffee, Lock, Mail, Loader2 } from 'lucide-react';
-import logoImg from '../assets/ALAM SUBUR.jpeg';
+import logoImg from '../assets/ALAM_SUBUR.jpeg';
 
 const LoginPage = ({ onLoginSuccess }) => {
   const [email, setEmail] = useState('');

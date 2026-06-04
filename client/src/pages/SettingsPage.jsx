@@ -44,7 +44,8 @@ import {
   Percent,
   Tag,
   UserCircle,
-  ChevronRight
+  ChevronRight,
+  RefreshCw
 } from 'lucide-react';
 
 const TABS = [
@@ -96,11 +97,46 @@ const SettingsPage = () => {
   const [printerStatus, setPrinterStatus] = useState(printerService.getStatus());
   const [connectingPrinter, setConnectingPrinter] = useState(false);
   const [showConnectPrinterModal, setShowConnectPrinterModal] = useState(false);
+  
+  // Native Bluetooth Scanner
+  const [showBluetoothScannerModal, setShowBluetoothScannerModal] = useState(false);
+  const [btDevices, setBtDevices] = useState([]);
+  const [pairedBtDevices, setPairedBtDevices] = useState([]);
+  const [isScanning, setIsScanning] = useState(false);
+  const [scanError, setScanError] = useState('');
 
   useEffect(() => {
     const unsub = printerService.onStatusChange(setPrinterStatus);
     return unsub;
   }, []);
+
+  const handleScanBluetooth = async () => {
+    setIsScanning(true);
+    setScanError('');
+    setBtDevices([]);
+    try {
+      const paired = await printerService.getPairedBluetooth();
+      setPairedBtDevices(paired);
+      const scanned = await printerService.scanBluetooth();
+      setBtDevices(scanned);
+    } catch (err) {
+      setScanError(err.message || 'Gagal memindai perangkat Bluetooth. Pastikan Bluetooth aktif dan izin telah diberikan.');
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
+  const handleConnectNativeBluetooth = async (device) => {
+    setConnectingPrinter(true);
+    try {
+      await printerService.connectNativeBluetooth(device.id || device.address, device.name);
+      setShowBluetoothScannerModal(false);
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      setConnectingPrinter(false);
+    }
+  };
 
   // Discounts
   const [discounts, setDiscounts] = useState([]);
@@ -551,7 +587,7 @@ const SettingsPage = () => {
             <div className="flex items-center gap-3">
               {printerStatus.connected ? (
                 <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center">
-                  {printerStatus.type === 'bluetooth' ? <Bluetooth size={20} className="text-green-500" /> : <Usb size={20} className="text-green-500" />}
+                  {printerStatus.type === 'bluetooth' ? <Bluetooth size={20} className="text-green-500" /> : printerStatus.type === 'usb' ? <Usb size={20} className="text-green-500" /> : <Printer size={20} className="text-green-500" />}
                 </div>
               ) : (
                 <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center">
@@ -561,7 +597,7 @@ const SettingsPage = () => {
               <div>
                 <p className="font-bold text-sm">Status Printer</p>
                 {printerStatus.connected ? (
-                  <p className="text-xs text-green-500 font-semibold">{printerStatus.name} ({printerStatus.type === 'bluetooth' ? 'Bluetooth' : 'USB'})</p>
+                  <p className="text-xs text-green-500 font-semibold">{printerStatus.name} ({printerStatus.type === 'bluetooth' ? 'Bluetooth' : printerStatus.type === 'usb' ? 'USB' : 'Sistem Bawaan'})</p>
                 ) : (
                   <p className="text-xs text-red-400 font-semibold">Tidak Terhubung</p>
                 )}
@@ -1008,12 +1044,18 @@ const SettingsPage = () => {
                 type="button" 
                 disabled={connectingPrinter} 
                 onClick={async () => {
-                  setConnectingPrinter(true);
-                  try { 
-                    await printerService.connectBluetooth(); 
+                  if (printerService.isNativePlatform()) {
                     setShowConnectPrinterModal(false);
-                  } catch(e) { alert(e.message); }
-                  finally { setConnectingPrinter(false); }
+                    setShowBluetoothScannerModal(true);
+                    handleScanBluetooth();
+                  } else {
+                    setConnectingPrinter(true);
+                    try { 
+                      await printerService.connectBluetooth(); 
+                      setShowConnectPrinterModal(false);
+                    } catch(e) { alert(e.message); }
+                    finally { setConnectingPrinter(false); }
+                  }
                 }} 
                 className="w-full p-4 bg-blue-600/10 border border-blue-600/20 hover:bg-blue-600/20 rounded-2xl transition-all flex items-center justify-between group disabled:opacity-50 disabled:cursor-not-allowed"
               >
@@ -1053,6 +1095,108 @@ const SettingsPage = () => {
                 </div>
                 <ChevronRight size={20} className="text-theme-secondary opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
               </button>
+
+              <button 
+                type="button" 
+                disabled={connectingPrinter} 
+                onClick={async () => {
+                  setConnectingPrinter(true);
+                  try { 
+                    await printerService.connectSystem(); 
+                    setShowConnectPrinterModal(false);
+                  } catch(e) { alert(e.message); }
+                  finally { setConnectingPrinter(false); }
+                }} 
+                className="w-full p-4 bg-emerald-600/10 border border-emerald-600/20 hover:bg-emerald-600/20 rounded-2xl transition-all flex items-center justify-between group disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center text-white">
+                    {connectingPrinter ? <Loader2 size={24} className="animate-spin" /> : <Printer size={24} />}
+                  </div>
+                  <div className="text-left">
+                    <p className="font-bold text-emerald-500 text-lg">Cetak Sistem OS</p>
+                    <p className="text-xs text-emerald-500/70">Default HP / Komputer</p>
+                  </div>
+                </div>
+                <ChevronRight size={20} className="text-emerald-500 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Scanner Bluetooth Native */}
+      {showBluetoothScannerModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100] animate-fade-in">
+          <div className="bg-theme-surface-solid border border-theme-border-strong rounded-3xl w-full max-w-md overflow-hidden shadow-2xl animate-scale-up flex flex-col max-h-[80vh]">
+            <div className="p-6 border-b border-theme-border-strong flex items-center justify-between shrink-0">
+              <h3 className="text-xl font-bold">Printer Bluetooth</h3>
+              <button onClick={() => setShowBluetoothScannerModal(false)} className="p-2 bg-theme-surface-soft hover:bg-theme-surface-strong rounded-full transition-all text-theme-secondary"><X size={20} /></button>
+            </div>
+            
+            <div className="p-6 flex-1 overflow-y-auto space-y-6">
+              <button 
+                onClick={handleScanBluetooth}
+                disabled={isScanning}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                <RefreshCw size={18} className={isScanning ? 'animate-spin' : ''} />
+                {isScanning ? 'Memindai...' : 'Pindai Perangkat'}
+              </button>
+
+              {scanError && (
+                <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-xs font-bold flex items-start gap-2">
+                  <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+                  <p>{scanError}</p>
+                </div>
+              )}
+
+              {pairedBtDevices.length > 0 && (
+                <div className="space-y-3">
+                  <p className="text-xs font-bold text-theme-secondary uppercase">Perangkat Tersimpan ({pairedBtDevices.length})</p>
+                  {pairedBtDevices.map((device, i) => (
+                    <button key={`paired-${i}`} onClick={() => handleConnectNativeBluetooth(device)} disabled={connectingPrinter} className="w-full flex items-center justify-between p-4 bg-theme-surface-soft border border-theme-border-strong hover:border-primary/50 rounded-xl transition-all group">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-blue-500/10 text-blue-500 rounded-lg flex items-center justify-center"><Bluetooth size={20} /></div>
+                        <div className="text-left">
+                          <p className="font-bold text-sm">{device.name || 'Unknown Device'}</p>
+                          <p className="text-[10px] text-theme-secondary">{device.id || device.address}</p>
+                        </div>
+                      </div>
+                      <ChevronRight size={16} className="text-theme-secondary opacity-50 group-hover:opacity-100 transition-all" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="space-y-3">
+                <p className="text-xs font-bold text-theme-secondary uppercase">Perangkat Ditemukan ({btDevices.length})</p>
+                {isScanning ? (
+                   <div className="py-10 flex flex-col items-center justify-center text-theme-secondary">
+                     <Loader2 size={32} className="animate-spin mb-3 text-primary" />
+                     <p className="text-xs font-bold">Mencari printer di sekitar...</p>
+                   </div>
+                ) : btDevices.length === 0 ? (
+                  <div className="py-10 flex flex-col items-center justify-center text-theme-secondary">
+                    <Bluetooth size={48} className="mb-3 opacity-20" />
+                    <p className="font-bold text-sm">Tidak ada perangkat ditemukan</p>
+                    <p className="text-xs mt-1 text-center max-w-xs">Pastikan printer Bluetooth dalam mode pairing dan berada di dekat Anda.</p>
+                  </div>
+                ) : (
+                  btDevices.map((device, i) => (
+                    <button key={`scan-${i}`} onClick={() => handleConnectNativeBluetooth(device)} disabled={connectingPrinter} className="w-full flex items-center justify-between p-4 bg-theme-surface-soft border border-theme-border-strong hover:border-primary/50 rounded-xl transition-all group">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-theme-surface-stronger text-theme-muted rounded-lg flex items-center justify-center"><Bluetooth size={20} /></div>
+                        <div className="text-left">
+                          <p className="font-bold text-sm">{device.name || 'Unknown Device'}</p>
+                          <p className="text-[10px] text-theme-secondary">{device.id || device.address}</p>
+                        </div>
+                      </div>
+                      <ChevronRight size={16} className="text-theme-secondary opacity-50 group-hover:opacity-100 transition-all" />
+                    </button>
+                  ))
+                )}
+              </div>
             </div>
           </div>
         </div>

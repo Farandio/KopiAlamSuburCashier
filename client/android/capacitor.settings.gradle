@@ -2,5 +2,8 @@
 include ':capacitor-android'
 project(':capacitor-android').projectDir = new File('../node_modules/@capacitor/android/capacitor')
 
+include ':bintangf-capacitor-bluetooth-serial'
+project(':bintangf-capacitor-bluetooth-serial').projectDir = new File('../node_modules/@bintangf/capacitor-bluetooth-serial/android')
+
 include ':capacitor-haptics'
 project(':capacitor-haptics').projectDir = new File('../node_modules/@capacitor/haptics/android')
